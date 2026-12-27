@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.8"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.9"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -15,7 +15,7 @@
 :root[data-skin=butter]{--bg:#fdeeb9;--dot:#f3d98a;--bar:#fffaea;--ink:#45361a;--sub:#6f5a2c;--me:#8a5a2b;--mei:#fff;--you:#fff;--acc:#8a4a12}
 :root[data-skin=soda]{--bg:#c6ecec;--dot:#9fdada;--bar:#effbfb;--ink:#17393c;--sub:#366366;--me:#ff9f8a;--mei:#40150c;--you:#fff;--acc:#0c6a70}
 :root[data-skin=night]{color-scheme:dark;--bg:#241c38;--dot:#3c3059;--bar:#2e2447;--ink:#f3ecff;--sub:#bfb0dc;--me:#c9a7f5;--mei:#25143f;--you:#43365f;--acc:#e3cbff}
-:root{--hot:#c9462e;--z:.93}:root[data-z=m]{--z:1}:root[data-z=l]{--z:1.13}
+:root{--hot:#c9462e;--z:.87}:root[data-z=m]{--z:.95}:root[data-z=l]{--z:1.1}
 :root[data-dark]:not([data-skin=night]){color-scheme:dark;--bg:#1b1b1d;--dot:#26262a;--bar:#242427;--ink:#f1f1f1;--sub:#adadb3;--you:#38383c;--me:#54545a;--mei:#fff;--acc:#f1f1f1;--hot:#ff9c86}
 :root[data-dark][data-skin=milk]{--me:#8f4a5d}:root[data-dark][data-skin=butter]{--me:#855527}:root[data-dark][data-skin=soda]{--me:#99503f}:root[data-skin=night]{--hot:#ff9c86}
 *{box-sizing:border-box;min-width:0}
@@ -40,7 +40,7 @@ button{border:0;background:none;min-height:44px;min-width:44px;cursor:pointer;bo
 <style>
 #nm{flex:1;margin:0;padding-left:52px;text-align:center;font-size:calc(15px*var(--z));font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header div{flex:1}header .i{padding:0;width:42px}.i svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}header button{color:var(--acc);padding:0 8px;white-space:nowrap}
-.face{flex:none;width:42px;height:42px;border-radius:16px;overflow:hidden;background:var(--you)}
+.face{flex:none;width:36px;height:36px;border-radius:16px;overflow:hidden;background:var(--you)}
 .face svg,.face img{width:100%;height:100%;object-fit:cover;display:block}
 #log{flex:1;overflow-y:auto;padding:16px 14px;background:radial-gradient(circle,var(--dot) 4px,transparent 4.5px) 0 0/56px 56px,radial-gradient(circle,var(--dot) 4px,transparent 4.5px) 28px 28px/56px 56px}
 .day{text-align:center;font-size:calc(11.5px*var(--z));color:var(--sub);margin:12px 0}
@@ -61,8 +61,8 @@ header div{flex:1}header .i{padding:0;width:42px}.i svg{width:24px;height:24px;d
 [data-skin=theme] .g>div:last-child{gap:3px}[data-skin=theme] .go{background:var(--goc);color:var(--goi)}
 [data-inv] .b::before{filter:invert(.8) hue-rotate(180deg)}
 .r{position:relative}.bw{position:relative;max-width:100%}.r:has(>.bw){margin-bottom:25px}
-.bw .h{position:absolute;z-index:1;left:15px;bottom:-23px;width:20px;height:20px;min-width:0;min-height:0;padding:0;border-radius:50%;color:#ee6a86;background:linear-gradient(color-mix(in srgb,var(--ink) 5%,var(--bg)),var(--bg));border:1px solid color-mix(in srgb,var(--ink) 13%,var(--bg))}
-.bw .h::before{content:"";position:absolute;inset:-3px -12px -9px}.me .bw .h{left:auto;right:15px}.h svg{width:12px;height:12px;display:block;margin:1px auto 0;fill:currentColor}
+.bw .h{position:absolute;z-index:1;left:4px;bottom:-23px;width:20px;height:20px;min-width:0;min-height:0;padding:0;border-radius:50%;color:#ee6a86;background:linear-gradient(color-mix(in srgb,var(--ink) 5%,var(--bg)),var(--bg));border:1px solid color-mix(in srgb,var(--ink) 13%,var(--bg))}
+.bw .h::before{content:"";position:absolute;inset:-3px -12px -9px}.me .bw .h{left:auto;right:4px}.h svg{width:12px;height:12px;display:block;margin:1px auto 0;fill:currentColor}
 #log{touch-action:manipulation}.pho{width:220px;border-radius:18px;overflow:hidden;background:var(--you);text-align:left;padding:0;display:block}
 .pho img{width:100%;max-height:300px;object-fit:cover;display:block}.pho .sky{height:132px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 12%,var(--you));color:var(--sub)}.sky svg{width:40px;fill:none;stroke:currentColor;stroke-width:1.6}
 .pho span{display:block;padding:9px 13px 11px;font-size:calc(12.5px*var(--z));line-height:1.45;overflow-wrap:anywhere}
@@ -141,7 +141,7 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
 #app:not([data-view=c]) :is(#room,#find,#log,#bar,#tray),[data-view=c] :is(#ttl,#nav){display:none}
 #ttl{justify-content:space-between;padding-inline:max(20px,calc(50vw - 360px))!important}#ttl h2{margin:0;font-size:calc(21px*var(--z));font-weight:800;letter-spacing:-.02em}
 #vh{padding:6px 0}#row{display:flex;width:100%;align-items:center;gap:13px;padding:11px 20px;text-align:left;border-radius:0}#row:active{background:var(--you)}
-#row .face{width:52px;height:52px;border-radius:20px}#row div{flex:1}#row b{display:block;font-size:calc(15px*var(--z));font-weight:700;line-height:1.35}
+#row .face{width:46px;height:46px;border-radius:20px}#row div{flex:1}#row b{display:block;font-size:calc(15px*var(--z));font-weight:700;line-height:1.35}
 #row p{margin:1px 0 0;font-size:calc(13px*var(--z));line-height:1.4;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 #row aside{flex:none;align-self:flex-start;padding-top:3px;display:grid;justify-items:end;gap:5px;font-size:calc(11.5px*var(--z));color:var(--sub)}
 .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#b5d5ff;color:#111;font-size:calc(11.5px*var(--z));font-weight:700;line-height:20px;text-align:center}.cnt:empty{display:none}
