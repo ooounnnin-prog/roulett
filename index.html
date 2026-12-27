@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.9"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.10"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -180,8 +180,11 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
   <label>상태 메시지<input id="s-status" maxlength="40"></label>
   <label>프로필 사진<input type="file" id="s-photo" accept="image/*"></label>
   <label>나를 부르는 이름<input id="s-me" maxlength="20"></label>
+  <label>내 페르소나<textarea id="s-mep" maxlength="3000" placeholder="이름, 나이, 하는 일, 외형, 성격, 좋아하는 것과 싫어하는 것, 약점이나 과거"></textarea></label>
+  <p>캐릭터가 나를 어떤 사람으로 알고 있는지예요. 질문, 일기, 편지, 채팅에 모두 쓰여요.</p>
   <label>우리 관계<textarea id="s-rel" maxlength="600"></textarea></label>
   <label>성격과 배경<textarea id="s-persona" maxlength="4000"></textarea></label>
+  <label>캐릭터 외형<textarea id="s-look" maxlength="2000" placeholder="머리, 눈, 키와 체격, 자주 입는 옷, 흉터나 액세서리, 향"></textarea></label>
   <label>말투와 예시 대사<textarea id="s-tone" maxlength="3000"></textarea></label>
   <label>꼭 기억할 것<textarea id="s-memo" maxlength="3000"></textarea></label>
   <label>자동 기억<textarea id="s-mem" maxlength="6000" placeholder="대화가 쌓이면 여기에 저절로 정리돼요."></textarea></label>
@@ -260,7 +263,7 @@ const S={
 const art=(k,lab=1)=>{const [e,x]=S[k];return `<svg viewBox="0 0 160 ${lab?178:150}" role="img" aria-label="${k} 이모티콘"><path d="M80 44q-3-14 2-24" fill="none" stroke="#4f8f4a" stroke-width="5"/><path d="M82 24q4-20 26-15-3 19-26 15M80 26q-6-16-24-10 5 16 24 10" fill="#7cc06e"/><path d="M80 40c38 0 58 28 58 58 0 32-26 42-58 42s-58-10-58-42c0-30 20-58 58-58" fill="#fffaf5" stroke="#4b2f38" stroke-width="4"/><path d="M130 82c14 44-22 56-62 54 38-4 58-18 62-54" fill="#f3ddd8"/><g fill="#4b2f38">${eyes[e]}</g><ellipse cx="47" cy="96" rx="9" ry="6" fill="#f9b3c2"/><ellipse cx="113" cy="96" rx="9" ry="6" fill="#f9b3c2"/><path d="M74 94q6 7 12 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>${x}${lab?`<text x="80" y="170" text-anchor="middle" font-size="24" font-family="Gowun Dodum,sans-serif" fill="#4b2f38" stroke="#fff" stroke-width="6" paint-order="stroke">${k}</text>`:''}</svg>`};
 
 const SK={simple:['심플','#ececec'],milk:['딸기우유','#fbdfe7'],butter:['버터','#fdeeb9'],soda:['소다','#c6ecec'],night:['밤하늘','#3c3059']};
-let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
+let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',look:'',mep:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
 let dia=[],dys=[],cms=[],songs=[],rd=0,pics=[],lim=200,hits=[],hi=-1,fq='';
 let qa=[],lets=[],mail=[],mem={text:'',t:0},wxd=null,seen=0,city=null,view='h';
 let msgs=[],mine=[],theme=null,bgimg='',B=null,tok='',sub=null,wiped=0,db=null,ready=false,busy=false,typing=false,timer=0,handed=0,ctl=null,lastFirst=false,skin,photo,newbg,newtheme;
@@ -353,7 +356,7 @@ $('e-quick').onchange=async e=>{const{a,bad}=await adopt([...e.target.files]);e.
 $('stk').onclick=()=>{const T=$('tray');T.hidden=!T.hidden;$('stk').setAttribute('aria-expanded',!T.hidden);if(!T.hidden)tray();$('log').scrollTop=1e9};
 $('retry').onclick=()=>reply(lastFirst);
 // 캐릭터 설정
-const F=['name','status','me','rel','persona','tone','memo','max','gap','q1','q2','bg','qh','wxh'];
+const F=['name','status','me','mep','rel','persona','look','tone','memo','max','gap','q1','q2','bg','qh','wxh'];
 function skins(){const o=[...(newtheme?[['theme',[newtheme.name,'#ececec']]]:[]),...Object.entries(SK)];$('skins').replaceChildren(...o.map(([k,[n,c]])=>{const b=el('button','',n);b.type='button';b.dataset.k=k;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',k===skin);b.onclick=()=>{skin=k;skins()};return b}))}
 function openSet(){F.forEach(k=>$('s-'+k).value=cfg[k]);$('s-first').checked=cfg.first;$('s-mochi').checked=cfg.mochi;$('s-dark').value=cfg.dark;$('s-z').value=cfg.z;$('s-snd').checked=cfg.snd;$('s-mus').checked=cfg.mus;album();for(const k of['nag','pho','q','mail','wx'])$('s-'+k).checked=cfg[k];$('s-mem').value=mem.text;city=cfg.city;$('s-city').value=city?.name||'';$('cities').replaceChildren();skin=cfg.skin;photo=cfg.photo;newbg=bgimg;newtheme=theme;for(const i of['photo','bgfile','theme'])$('s-'+i).value='';for(const b of document.querySelectorAll('.pick'))b.textContent='고르기';$('s-msg').textContent='';wiping=false;$('wipe').textContent='대화와 자동 기억 지우기';skins();list();$('dlg').showModal()}
 let wiping=false;$('open').onclick=openSet;$('close').onclick=()=>$('dlg').close();

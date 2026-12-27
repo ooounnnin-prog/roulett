@@ -31,6 +31,8 @@ const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round
   return `너는 메신저 롤플레이에서 가상의 성인 캐릭터 "${cfg.name}"를 연기한다. 상대는 "${cfg.me}"다.
 <관계>${cfg.rel}</관계>
 <성격>${cfg.persona}</성격>
+<네_외형>${cfg.look||''}</네_외형>
+<상대_설정>${cfg.mep||''}</상대_설정>
 <말투>${cfg.tone}</말투>
 <꼭_기억할_것>${cfg.memo}</꼭_기억할_것>
 <지난_일_기억>${st.mem?.text||''}</지난_일_기억>
@@ -40,6 +42,7 @@ const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round
 <대화>
 ${msgs.slice(-n).map(m=>line(st,m)).join('\n')||'(아직 없음)'}
 </대화>
+외형과 상대 설정은 어울릴 때만 자연스럽게 쓰고 나열하지 않는다. 적혀 있지 않은 상대의 과거, 외모, 취향은 사실처럼 지어내지 않는다.
 지금은 ${dy(Date.now(),tz)} ${hm(Date.now(),tz)}. 마지막 메시지로부터 ${gap}분 지났다.${st.wx?`\n상대가 있는 곳의 날씨: ${st.wx.text} (어울릴 때만 자연스럽게 언급)`:''}`};
 export function prompt(st,first){
   const names=[...new Set([...st.stk.map(s=>s.name).filter(Boolean),...(st.cfg.mochi===false?[]:NAMES)])];
