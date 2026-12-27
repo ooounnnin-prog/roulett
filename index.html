@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.2"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.3"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -27,16 +27,16 @@ input,textarea,select{font-size:14px}
 button{border:0;background:none;min-height:44px;min-width:44px;cursor:pointer;border-radius:14px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 /* 아이폰 상태 표시줄 효과가 글씨를 흐리지 않게: 제목 줄을 불투명하게 고정하고 조금 내림 */
-:root{--pad:calc(env(safe-area-inset-top) + 6px)}:root[data-ios]{--pad:calc(env(safe-area-inset-top) + 22px)}
-#app>header{position:fixed;z-index:5;top:0;left:0;right:0;height:calc(var(--pad) + 58px);padding:var(--pad) max(12px,calc(50vw - 366px)) 6px;display:flex;align-items:center;gap:10px;background:var(--bar)}
-#app{padding-top:calc(var(--pad) + 58px);height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+:root{--pad:calc(env(safe-area-inset-top) + 6px)}:root[data-ios]{--pad:calc(env(safe-area-inset-top) + 8px)}
+#app>header{position:fixed;z-index:5;top:0;left:0;right:0;height:calc(var(--pad) + 48px);padding:var(--pad) max(12px,calc(50vw - 366px)) 6px;display:flex;align-items:center;gap:10px;background:var(--bar)}
+#app{padding-top:calc(var(--pad) + 48px);height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app" data-view="h">
 <style>
-header h1{font-size:15px;margin:0;line-height:1.2}header p{margin:0;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nm{flex:1;margin:0;padding-left:52px;text-align:center;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header div{flex:1}header .i{padding:0;width:42px}.i svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}header button{color:var(--acc);padding:0 8px;white-space:nowrap}
 .face{flex:none;width:42px;height:42px;border-radius:16px;overflow:hidden;background:var(--you)}
 .face svg,.face img{width:100%;height:100%;object-fit:cover;display:block}
@@ -78,8 +78,7 @@ header div{flex:1}header .i{padding:0;width:42px}.i svg{width:24px;height:24px;d
 <header id="ttl"><h2 id="tt">채팅</h2><span id="wx"></span></header>
 <header id="room">
   <button class="i" id="back" aria-label="채팅 목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-  <span class="face" id="face"></span>
-  <div><h1 id="nm"></h1><p id="stt"></p></div>
+  <h1 id="nm"></h1>
   <button class="i" id="fbtn" aria-label="대화 검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <button class="i" id="more" aria-label="채팅방 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
@@ -260,7 +259,7 @@ function mk(t,x,c){const e=el(t,c);if(!fq){e.textContent=x;return e}const low=x.
 function heart(m){m.h=m.h?0:1;keep('msgs',msgs);draw(true);sync()}
 function draw(stay){
   home();
-  $('nm').textContent=cfg.name;$('stt').textContent=cfg.status;$('face').replaceChildren(...face().childNodes);
+  $('nm').textContent=cfg.name;
   const L=$('log'),top=L.scrollTop;L.replaceChildren();
   if(!msgs.length&&!typing){const h=el('div');h.id='hi';h.append(face());
     const a=el('button','go',B?.g?'먼저 말 걸어 달라고 하기':'연결 설정 시작하기'),b=el('button','soft','캐릭터 설정하기');a.onclick=()=>B?.g?reply(true):openSetup();b.onclick=openSet;
