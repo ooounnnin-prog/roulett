@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.4"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.5"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -26,6 +26,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 input,textarea,select{font-size:calc(14px*var(--z))}
 button{border:0;background:none;min-height:44px;min-width:44px;cursor:pointer;border-radius:14px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+:is(input:not([type=checkbox]),textarea,select):focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)!important}
+[data-kb] #app{position:fixed;top:var(--vt);left:0;right:0;height:var(--vh)}[data-kb] #app>header{top:var(--vt)}
 /* 아이폰 상태 표시줄 효과가 글씨를 흐리지 않게: 제목 줄을 불투명하게 고정하고 조금 내림 */
 :root{--pad:calc(env(safe-area-inset-top) + 6px)}:root[data-ios]{--pad:calc(env(safe-area-inset-top) + 8px)}
 #app>header{position:fixed;z-index:5;top:0;left:0;right:0;height:calc(var(--pad) + 48px);padding:var(--pad) max(12px,calc(50vw - 366px)) 6px;display:flex;align-items:center;gap:10px;background:var(--bar)}
@@ -89,7 +91,7 @@ header div{flex:1}header .i{padding:0;width:42px}.i svg{width:24px;height:24px;d
 #tray{background:var(--bar);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:230px;overflow-y:auto}
 #tray button{padding:4px;background:var(--you);height:84px}#tray svg,#tray img{width:100%;height:100%;object-fit:contain;display:block}
 #bar{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bar);align-items:flex-end}
-#msg{flex:1;resize:none;border:0;border-radius:20px;background:var(--you);padding:10px 14px;height:44px;max-height:120px}
+#msg{flex:1;resize:none;border:0;border-radius:20px;background:var(--you);padding:10px 14px;height:44px;max-height:120px;line-height:24px}
 #bar .t{padding:0 8px;color:var(--acc)}#stk svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #tray button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}#tray img{pointer-events:none}#tray .plus{font-size:calc(12.5px*var(--z));color:var(--sub)}#tray .plus::before{content:"+";display:block;font-size:calc(24px*var(--z));line-height:1}
 #tray p{grid-column:1/-1;margin:2px 0 0;font-size:calc(11.5px*var(--z));color:var(--sub)}
@@ -110,7 +112,7 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
 <div id="tray" hidden></div>
 <form id="bar">
   <button type="button" class="t" id="stk" aria-expanded="false" aria-label="이모티콘"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.2 4.2 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/></svg></button>
-  <textarea id="msg" rows="1" aria-label="메시지" placeholder="메시지 보내기"></textarea>
+  <textarea id="msg" rows="1" autocomplete="off" aria-label="메시지" placeholder="메시지 보내기"></textarea>
   <button class="go">전송</button>
 </form>
 <style>
@@ -155,7 +157,7 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
 #nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);padding:4px 8px calc(4px + env(safe-area-inset-bottom));}
 #nav button{color:color-mix(in srgb,var(--ink) 32%,var(--bar));padding:8px 0;position:relative}#nav svg{width:27px;height:27px;fill:currentColor;display:block;margin:auto}
 #nav [aria-current=page]{color:var(--ink)}#nav .cnt{position:absolute;top:2px;left:calc(50% + 5px)}#nav .on::after{content:"";position:absolute;top:7px;left:calc(50% + 14px);width:7px;height:7px;border-radius:50%;background:var(--hot)}
-@media(pointer:coarse){#app:has(#msg:focus) #bar{padding-bottom:8px}#app:has(textarea:focus) #nav{display:none}}
+@media(pointer:coarse){#app:has(#msg:focus) #bar{padding-bottom:8px}#app:has(textarea:focus,input:focus) #nav{display:none}}
 </style>
 <section class="v" id="vh"><button id="row"></button></section>
 <div id="seg"><button data-v="q">질문</button><button data-v="d">교환일기</button><button data-v="l">편지</button></div>
@@ -547,7 +549,11 @@ $('i-go').onclick=()=>{try{const d=JSON.parse($('i-code').value);if(!d.cfg||!Arr
   if(d.theme?.im&&d.theme?.v){theme=d.theme;cfg.skin='theme';keep('theme',theme);backup('theme.enc')}
   for(const[k,v]of Object.entries({cfg,msgs,stk:mine}))keep(k,v);$('i-code').value='';st(5,'옮겼어요.',1);backup('stk.enc');sync();paint();draw()}catch{st(5,'옮기기 코드가 맞지 않아요. 전부 복사했는지 확인해 주세요.')}};
 // 키보드가 올라오면 남은 화면에 맞춤 (제목 줄이 밀려 올라가지 않게)
-const vv=window.visualViewport;vv?.addEventListener('resize',()=>{if(vv.scale>1.01)return;const kb=innerHeight-vv.height>80;$('app').style.height=kb?vv.height+'px':'';if(kb){scrollTo(0,0);if(document.activeElement===$('msg'))$('log').scrollTop=1e9}});
+// 아이폰은 innerHeight도 같이 줄 수 있어서 키보드에 안 변하는 clientHeight와 비교하고, 밀린 만큼(offsetTop) 따라 내림
+const vv=window.visualViewport;let kbd=false;
+function fit(){if(!vv||vv.scale>1.01)return;const R=document.documentElement,on=R.clientHeight-vv.height>80;R.toggleAttribute('data-kb',on);if(on){R.style.setProperty('--vt',Math.max(0,vv.offsetTop)+'px');R.style.setProperty('--vh',vv.height+'px')}
+  if(on!==kbd){kbd=on;const a=document.activeElement;if(view==='c')$('log').scrollTop=1e9;else if(on&&a?.closest('.v'))a.scrollIntoView({block:'nearest'})}}
+vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();if(!kbd)scrollTo(0,0)},120));
 // 새 버전이 올라오면 저절로 다시 열기 (쓰는 중이면 다음에)
 const BUILD=document.querySelector('meta[name=build]').content;
 async function fresh(){try{const v=(await(await fetch('index.html',{cache:'no-cache'})).text()).match(/name="build" content="([^"]+)"/)?.[1];if(!v||v===BUILD||sessionStorage.up===v)return;
