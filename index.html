@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>몽글톡</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3f6"><meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fbdfe7;--dot:#f4c3d1;--bar:#fff3f6;--ink:#4b2f38;--sub:#80545f;--me:#f59db5;--mei:#3d1420;--you:#fff;--acc:#a92f55}
+:root[data-skin=butter]{--bg:#fdeeb9;--dot:#f3d98a;--bar:#fffaea;--ink:#45361a;--sub:#6f5a2c;--me:#8a5a2b;--mei:#fff;--you:#fff;--acc:#8a4a12}
+:root[data-skin=soda]{--bg:#c6ecec;--dot:#9fdada;--bar:#effbfb;--ink:#17393c;--sub:#366366;--me:#ff9f8a;--mei:#40150c;--you:#fff;--acc:#0c6a70}
+:root[data-skin=night]{color-scheme:dark;--bg:#241c38;--dot:#3c3059;--bar:#2e2447;--ink:#f3ecff;--sub:#bfb0dc;--me:#c9a7f5;--mei:#25143f;--you:#43365f;--acc:#e3cbff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;min-height:44px;min-width:44px;cursor:pointer;border-radius:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+#app{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--bar)}
+header h1{font-size:18px;margin:0;line-height:1.2}header p{margin:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header div{flex:1}header button{color:var(--acc);padding:0 8px;white-space:nowrap}
+.face{flex:none;width:42px;height:42px;border-radius:16px;overflow:hidden;background:var(--you)}
+.face svg,.face img{width:100%;height:100%;object-fit:cover;display:block}
+#log{flex:1;overflow-y:auto;padding:16px 14px;background:radial-gradient(circle,var(--dot) 4px,transparent 4.5px) 0 0/56px 56px,radial-gradient(circle,var(--dot) 4px,transparent 4.5px) 28px 28px/56px 56px}
+.day{text-align:center;font-size:13px;color:var(--sub);margin:12px 0}
+.g{display:flex;gap:8px;margin:12px 0}.g.me{justify-content:flex-end}
+.g>div:last-child{display:flex;flex-direction:column;gap:5px;align-items:flex-start;max-width:78%}.g.me>div:last-child{align-items:flex-end}
+.g b{font-size:14px;font-weight:400;color:var(--sub)}
+.r{display:flex;align-items:flex-end;gap:6px;max-width:100%}.me .r{flex-direction:row-reverse}
+.b{background:var(--you);padding:8px 13px;border-radius:6px 18px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .b{background:var(--me);color:var(--mei);border-radius:18px 6px 18px 18px}
+.r small{flex:none;font-size:13px;color:var(--sub)}
+.st{width:140px}.st svg,.st img{width:100%;max-height:150px;object-fit:contain;display:block}
+[data-skin=theme] body{font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+[data-skin=theme] .b{position:relative;z-index:0;background:none;border-radius:0;min-width:var(--youmin);min-height:var(--youminh);padding:var(--youpad);color:var(--youi);font-size:15px;line-height:19px}
+[data-skin=theme] .me .b{min-width:var(--memin);min-height:var(--meminh);padding:var(--mepad);color:var(--mei)}
+[data-skin=theme] .b::before{content:"";position:absolute;inset:0;z-index:-1;border:0 solid;border-width:var(--you2w);border-image:var(--you2) var(--you2s) fill}
+[data-skin=theme] .b.f::before{border-width:var(--you1w);border-image:var(--you1) var(--you1s) fill}
+[data-skin=theme] .me .b::before{border-width:var(--me2w);border-image:var(--me2) var(--me2s) fill}
+[data-skin=theme] .me .b.f::before{border-width:var(--me1w);border-image:var(--me1) var(--me1s) fill}
+[data-skin=theme] .g>div:last-child{gap:3px}[data-skin=theme] .go{background:var(--goc);color:var(--goi)}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--sub);animation:h 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes h{40%{transform:translateY(-5px)}}
+#hi{text-align:center;max-width:330px;margin:6vh auto 0;background:var(--bar);padding:18px;border-radius:26px}#hi svg{width:170px}#hi p{margin:4px 0 14px}
+.go{background:var(--acc);color:var(--bar);padding:0 18px}.soft{background:var(--you);padding:0 16px}
+#hi button{display:block;width:100%;margin-top:8px}
+</style>
+<header>
+  <span class="face" id="face"></span>
+  <div><h1 id="nm"></h1><p id="stt"></p></div>
+  <button id="poke">선톡 받기</button><button id="open">설정</button>
+</header>
+<main id="log" aria-live="polite"></main>
+<style>
+#note{padding:8px 14px;background:var(--acc);color:var(--bar);font-size:14px;display:flex;align-items:center;gap:8px}#note span{flex:1}
+#tray{background:var(--bar);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:230px;overflow-y:auto}
+#tray button{padding:4px;background:var(--you);height:84px}#tray svg,#tray img{width:100%;height:100%;object-fit:contain;display:block}
+#bar{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bar);align-items:flex-end}
+#msg{flex:1;resize:none;border:0;border-radius:20px;background:var(--you);padding:10px 14px;height:44px;max-height:120px}
+#bar .t{padding:0 8px;color:var(--acc)}
+dialog{border:0;padding:0;width:min(560px,100%);max-width:100%;max-height:94%;margin:auto;border-radius:24px;background:var(--bar);color:var(--ink)}
+dialog::backdrop{background:#0007}
+#f,#c{padding:18px;display:grid;gap:14px}#f h2,#c h2{margin:0;font-size:24px}#f label,#c label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+#f input:not([type=checkbox]):not([type=file]),dialog textarea,dialog select,#c input{width:100%;border:0;border-radius:14px;background:var(--you);color:var(--ink);padding:10px 12px;font-size:16px}
+#f textarea{min-height:92px;resize:vertical}#f p,#c p{margin:0;font-size:14px;color:var(--sub)}
+#f .ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)}.ck input{width:24px;height:24px;accent-color:var(--acc)}
+#mine{display:grid;gap:8px}#mine div{display:flex;align-items:center;gap:8px}#mine img{width:52px;height:52px;object-fit:contain;flex:none}#mine input{flex:1}#mine button{flex:none;color:var(--acc)}
+dialog select{min-height:44px}#c section{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--sub)}#c h3{margin:0;font-size:18px}#c a{color:var(--acc)}#c .s:empty{display:none}#c .s{color:var(--ink);font-weight:700}#c .s[data-ok="1"]::before{content:"✓ "}#c button{padding:0 16px}#s-msg:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{padding:0 16px}
+#skins button{background:var(--c);color:#3a2028;border:3px solid transparent}#skins [data-k=night]{color:#fff}#skins [aria-pressed=true]{border-color:var(--acc)}
+input[type=file]{font-size:14px;max-width:100%}
+</style>
+<div id="note" hidden><span></span><button id="retry">다시 시도</button></div>
+<div id="tray" hidden></div>
+<form id="bar">
+  <button type="button" class="t" id="stk" aria-expanded="false">스티커</button>
+  <textarea id="msg" rows="1" aria-label="메시지" placeholder="메시지 보내기"></textarea>
+  <button class="go">전송</button>
+</form>
+</div>
+<dialog id="dlg"><form id="f">
+  <h2>캐릭터 설정</h2>
+  <p>처음 들어 있는 내용은 예시예요. 마음대로 바꾸세요.</p>
+  <label>캐릭터 이름<input id="s-name" maxlength="20"></label>
+  <label>상태 메시지<input id="s-status" maxlength="40"></label>
+  <label>프로필 사진<input type="file" id="s-photo" accept="image/*"></label>
+  <label>나를 부르는 이름<input id="s-me" maxlength="20"></label>
+  <label>우리 관계<input id="s-rel" maxlength="200"></label>
+  <label>성격과 배경<textarea id="s-persona" maxlength="4000"></textarea></label>
+  <label>말투와 예시 대사<textarea id="s-tone" maxlength="3000"></textarea></label>
+  <label>꼭 기억할 것<textarea id="s-memo" maxlength="3000"></textarea></label>
+  <p>테마</p><div class="row" id="skins"></div>
+  <label>카톡 테마 파일 넣기 (.ktheme)<input type="file" id="s-theme"></label>
+  <p>테마 파일은 GitHub에 그대로 올라가지 않아요. 내 폰과 암호화된 백업에만 저장돼요.</p>
+  <label>채팅방 배경<select id="s-bg"><option value="color">무늬 없이 테마 색만</option><option value="theme">테마 배경 이미지</option><option value="photo">내 이미지</option></select></label>
+  <label>내 배경 이미지<input type="file" id="s-bgfile" accept="image/*"></label>
+  <label class="ck"><input type="checkbox" id="s-first">먼저 연락하기</label>
+  <p>앱이 꺼져 있어도 30분마다 확인해서 가끔 먼저 연락해요. 답이 없으면 두 번까지만 보내요.</p>
+  <label>하루에 최대 몇 번<input type="number" id="s-max" min="1" max="10" inputmode="numeric"></label>
+  <label>마지막 대화 뒤 최소 몇 시간<input type="number" id="s-gap" min="1" max="48" inputmode="numeric"></label>
+  <label>조용한 시간 시작 (0~23시)<input type="number" id="s-q1" min="0" max="23" inputmode="numeric"></label>
+  <label>조용한 시간 끝 (0~23시)<input type="number" id="s-q2" min="0" max="23" inputmode="numeric"></label>
+  <label>내 이미지 스티커 추가<input type="file" id="s-stick" accept="image/*" multiple></label>
+  <p>이름을 붙이면 캐릭터도 어울릴 때 골라 보내요. 예: 잘자, 밥 먹었어?</p>
+  <div id="mine"></div>
+  <label class="ck"><input type="checkbox" id="s-mochi">찹쌀떡 스티커도 쓰기</label>
+  <p id="s-msg" role="status"></p>
+  <div class="row"><button class="go">저장</button><button type="button" class="soft" id="close">닫기</button><button type="button" class="soft" id="link">연결 설정</button><button type="button" class="soft" id="wipe">대화 모두 지우기</button></div>
+</form></dialog>
+<dialog id="setup"><div id="c">
+  <h2>연결 설정</h2>
+  <p id="home"><b>먼저 홈 화면에 추가하세요.</b> 아이폰은 사파리에서 공유 → 홈 화면에 추가. 그다음 홈 화면의 몽글톡을 열어 거기서 이 설정을 하세요. 사파리와 홈 화면 앱은 저장 공간이 달라요.</p>
+  <section><h3>1. Gemini 키</h3><p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만든 API 키를 넣어요. 이 단계만 해도 채팅은 돼요.</p>
+    <label>API 키<input id="g-key" type="password" autocomplete="off"></label><button class="go" id="g-go">확인</button>
+    <label id="mw" hidden>모델<select id="model"></select></label><p class="s" id="c1" role="status"></p></section>
+  <section><h3>2. GitHub 토큰</h3><p>저장소: <span id="repo"></span></p><p><a href="https://github.com/settings/personal-access-tokens/new?name=mongle&expires_in=365&contents=write&actions=write&workflows=write" target="_blank" rel="noopener">토큰 만들기</a>를 열고 Repository access에서 Only select repositories로 이 저장소만 골라요. 권한은 Contents, Actions, Workflows 세 개를 Read and write로 해요.</p>
+    <label>토큰<input id="t-key" type="password" autocomplete="off"></label><button class="go" id="t-go">연결</button><p class="s" id="c2" role="status"></p></section>
+  <section><h3>3. 비밀 코드 넣기</h3><p>코드를 복사하고 <a id="sec" target="_blank" rel="noopener">GitHub 비밀 값 추가</a>를 열어요. Name에는 <b>MONGLE</b>, Secret에는 복사한 코드를 붙여 넣고 Add secret을 눌러요. 이 코드는 비밀번호와 같아요. 다른 곳에 올리지 말고 개인 메모에 하나 보관하면 폰을 바꿔도 이어 쓸 수 있어요.</p>
+    <button class="go" id="copy">코드 복사</button><textarea id="codebox" readonly hidden aria-label="비밀 코드"></textarea><p class="s" id="c3" role="status"></p></section>
+  <section><h3>4. 알림</h3><button class="go" id="p-go">알림 켜고 테스트하기</button><p class="s" id="c4" role="status"></p></section>
+  <section><h3>옮겨 오기</h3><label>클로드판 몽글톡의 옮기기 코드<textarea id="i-code"></textarea></label><button class="soft" id="i-go">대화와 캐릭터 옮기기</button><p class="s" id="c5" role="status"></p>
+    <label>폰을 바꿨다면 보관해 둔 비밀 코드<input id="r-code" type="password" autocomplete="off"></label><button class="soft" id="r-go">비밀 코드로 이어 쓰기</button></section>
+  <button class="soft" id="setx">닫기</button>
+</div></dialog>
+<script type="module">
+import{NAMES,b64,un64,url64,store,prompt,bubbles,models,gemini,hm as HM,dy as DY}from'./core.mjs';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),tz=Intl.DateTimeFormat().resolvedOptions().timeZone,hm=t=>HM(t,tz),dy=t=>DY(t,tz);
+// 기기 안 저장소
+const idb=new Promise((y,n)=>{const r=indexedDB.open('mongle',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const kv=async(m,...a)=>{const d=await idb;return new Promise((y,n)=>{const t=d.transaction('kv',m==='get'?'readonly':'readwrite'),r=t.objectStore('kv')[m](...a);t.oncomplete=()=>y(r.result);t.onerror=t.onabort=()=>n(t.error)})};
+const load=k=>kv('get',k),keep=(k,v)=>kv('put',v,k).catch(()=>note('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'));
+// 스티커: 새싹 달린 찹쌀떡 (직접 그린 그림)
+const eyes={dot:'<circle cx="62" cy="82" r="5"/><circle cx="98" cy="82" r="5"/>',shut:'<path d="M54 82q8 8 16 0M90 82q8 8 16 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>',joy:'<path d="M54 85q8-11 16 0M90 85q8-11 16 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>',mad:'<path d="M53 72l17 8M107 72l-17 8" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/><circle cx="63" cy="86" r="4"/><circle cx="97" cy="86" r="4"/>'};
+const S={
+ 안녕:['joy','<path d="M126 88q20-8 18-28" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>'],
+ 좋아:['joy','<path d="M128 52c-12-16-26 2 0 18 26-16 12-34 0-18" fill="#e8476f"/>'],
+ 잘자:['shut','<path d="M24 100q56 20 112 0v32q-56 18-112 0z" fill="#a78bd8"/><circle cx="50" cy="122" r="5" fill="#fff"/><circle cx="82" cy="126" r="5" fill="#fff"/><circle cx="112" cy="120" r="5" fill="#fff"/>'],
+ 엉엉:['shut','<path d="M58 90v32M102 90v32" stroke="#62b8e8" stroke-width="9" stroke-linecap="round"/>'],
+ 흥:['mad','<path d="M128 48l10-8M132 60h13" stroke="#e8476f" stroke-width="5" stroke-linecap="round"/>'],
+ 밥먹자:['dot','<path d="M48 112h64q-4 28-32 28t-32-28" fill="#e8776a"/><path d="M52 112q28-26 56 0" fill="#fffdf4" stroke="#d9c8a8" stroke-width="2"/>'],
+ 화이팅:['mad','<path d="M36 64q44-18 88 0v10q-44-18-88 0z" fill="#e8476f"/>'],
+ 보고싶어:['dot','<path d="M66 122q14-18 28 0-14 18-28 0" fill="#e8476f"/><circle cx="64" cy="80" r="2" fill="#fff"/><circle cx="100" cy="80" r="2" fill="#fff"/>']};
+const art=(k,lab=1)=>{const [e,x]=S[k];return `<svg viewBox="0 0 160 ${lab?178:150}" role="img" aria-label="${k} 스티커"><path d="M80 44q-3-14 2-24" fill="none" stroke="#4f8f4a" stroke-width="5"/><path d="M82 24q4-20 26-15-3 19-26 15M80 26q-6-16-24-10 5 16 24 10" fill="#7cc06e"/><path d="M80 40c38 0 58 28 58 58 0 32-26 42-58 42s-58-10-58-42c0-30 20-58 58-58" fill="#fffaf5" stroke="#4b2f38" stroke-width="4"/><path d="M130 82c14 44-22 56-62 54 38-4 58-18 62-54" fill="#f3ddd8"/><g fill="#4b2f38">${eyes[e]}</g><ellipse cx="47" cy="96" rx="9" ry="6" fill="#f9b3c2"/><ellipse cx="113" cy="96" rx="9" ry="6" fill="#f9b3c2"/><path d="M74 94q6 7 12 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>${x}${lab?`<text x="80" y="170" text-anchor="middle" font-size="24" font-family="Gowun Dodum,sans-serif" fill="#4b2f38" stroke="#fff" stroke-width="6" paint-order="stroke">${k}</text>`:''}</svg>`};
+
+const SK={milk:['딸기우유','#fbdfe7'],butter:['버터','#fdeeb9'],soda:['소다','#c6ecec'],night:['밤하늘','#3c3059']};
+let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',skin:'milk',bg:'color',first:true,mochi:true,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
+let msgs=[],mine=[],theme=null,bgimg='',B=null,tok='',sub=null,wiped=0,db=null,ready=false,busy=false,typing=false,timer=0,handed=0,ctl=null,lastFirst=false,skin,photo,newbg,newtheme;
+const repo=(()=>{const u=location.hostname.match(/^(.+)\.github\.io$/)?.[1];return u?u+'/'+(location.pathname.split('/').filter(x=>x&&!/\.html$/.test(x))[0]||u+'.github.io'):''})();
+const safe=u=>/^data:image\/(png|webp|jpeg|gif);base64,[\w+/=]+$/.test(u||'');
+const img=u=>{const i=new Image();i.alt='내 스티커';if(safe(u))i.src=u;return i};
+const clean=x=>x.replace(/[\[\]:\n]/g,'').trim().slice(0,20);
+const face=()=>{const s=el('span','face'),p=cfg.photo||(cfg.skin==='theme'&&theme?.im.face);if(safe(p)){const i=img(p);i.alt='';s.append(i)}else s.innerHTML=art('안녕',0);return s};
+const note=(t,again)=>{$('note').hidden=!t;$('note').firstElementChild.textContent=t||'';$('retry').hidden=!again};
+function paint(){const R=document.documentElement,on=cfg.skin==='theme'&&theme;R.dataset.skin=on?'theme':SK[cfg.skin]?cfg.skin:'milk';R.style.cssText='';
+  const L=$('log').style;L.cssText='';if(on){for(const[k,v]of Object.entries(theme.v))R.style.setProperty(k,v);for(const k of['you1','you2','me1','me2'])if(safe(theme.im[k]))R.style.setProperty('--'+k,`url(${theme.im[k]})`)}
+  const g=cfg.bg==='photo'?bgimg:cfg.bg==='theme'&&on?theme.im.bg:'';if(safe(g))L.background=`url(${g}) center top/cover`;else if(on)L.background='var(--bg)';
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--bar').trim()}
+function sticker(k){const d=el('div','st');if(Object.hasOwn(S,k))d.innerHTML=art(k);else{const m=mine.find(x=>x.id===k);m?d.append(img(m.src)):d.textContent='(스티커)'}return d}
+function draw(){
+  $('nm').textContent=cfg.name;$('stt').textContent=cfg.status;$('face').replaceChildren(...face().childNodes);
+  const L=$('log');L.replaceChildren();
+  if(!msgs.length&&!typing){const h=el('div');h.id='hi';h.innerHTML=art('안녕',0);
+    const a=el('button','go',B?.g?'먼저 말 걸어 달라고 하기':'연결 설정 시작하기'),b=el('button','soft','캐릭터 설정하기');a.onclick=()=>B?.g?reply(true):openSetup();b.onclick=openSet;
+    h.append(el('p','',B?.g?`아직 대화가 없어요. ${cfg.name}에게 첫 연락을 받아 보세요.`:'처음 한 번만 연결하면 돼요.'),a,b);L.append(h);return}
+  let day='',key='',tail='',box;const V=msgs.slice(-200);
+  V.forEach((m,i)=>{const d=dy(m.t);if(d!==day){L.append(el('div','day',d));day=d;key='';tail=''}
+    const k=m.w+hm(m.t);if(k!==key){const g=el('div','g '+(m.w==='me'?'me':''));if(m.w!=='me')g.append(face());box=el('div');if(m.w!=='me')box.append(el('b','',cfg.name));g.append(box);L.append(g);key=k}
+    const r=el('div','r');r.append(m.s?sticker(m.s):el('div','b'+(k!==tail?' f':''),m.x));if(!m.s)tail=k;const n=V[i+1];
+    if(!n||n.w+hm(n.t)!==k)r.append(el('small','',hm(m.t)));box.append(r)});
+  if(typing){const g=el('div','g'),b=el('div'),d=el('div','b f dots');d.setAttribute('aria-label','입력 중');d.innerHTML='<i></i><i></i><i></i>';b.append(d);g.append(face(),b);L.append(g)}
+  L.scrollTop=L.scrollHeight}
+const state=()=>({cfg:{...cfg,photo:''},msgs,stk:mine.map(({id,name})=>({id,name:name||''})),tz,sub,wiped});
+// 저장소와 맞추기: 앱은 state.enc만, 서버는 out.enc만 씀
+const full=()=>({...state(),cfg,msgs:msgs.slice(-200)});
+let chain=Promise.resolve();
+const ghErr=e=>e.status===401?'GitHub 토큰이 만료됐거나 틀려요. 연결 설정에서 새로 넣어 주세요.':e.status===403||e.status===404?'GitHub 권한이 부족해요. 연결 설정 2단계를 확인해 주세요.':'인터넷이나 GitHub 연결이 잠깐 안 돼요.';
+const sync=()=>chain=chain.then(async()=>{if(!db)return;await db.put('state.enc',full())}).catch(e=>note(ghErr(e)));
+const backup=n=>chain=chain.then(()=>db?.put(n,n==='stk.enc'?mine:{theme,bgimg})).catch(e=>note(ghErr(e)));
+async function pull(){if(!db)return;try{const o=(await db.get('out.enc')||[]).filter(m=>m.t>wiped&&!msgs.some(x=>x.id===m.id)&&(m.p||msgs.findLast(x=>x.t<m.t)?.w==='me'));if(o.length){msgs=[...msgs,...o].sort((a,b)=>a.t-b.t);keep('msgs',msgs);typing=false;draw()}}catch(e){note(ghErr(e))}}
+const run=(mode,o)=>db.api('/actions/workflows/mongle.yml/dispatches',{method:'POST',body:JSON.stringify({ref:base,inputs:{mode}}),...o});
+let base='main';
+function add(w,o){const t=Math.max(Date.now(),(msgs.at(-1)?.t||0)+1);msgs.push({w,t,id:'m'+t+Math.random().toString(36).slice(2,6),...o});keep('msgs',msgs);draw()}
+async function reply(first){
+  clearTimeout(timer);if(busy)return;if(!B?.g){openSetup();return}
+  busy=true;lastFirst=first;note('');typing=true;draw();ctl=new AbortController();const seen=msgs.at(-1)?.id;let ok=false;
+  try{const o=bubbles(state(),await gemini(B.g,cfg.model,prompt(state(),first),ctl.signal));
+    if(msgs.slice(msgs.findIndex(m=>m.id===seen)+1).some(m=>m.w==='you'))throw{name:'AbortError'};
+    for(const[i,m]of o.entries()){if(i){typing=true;draw();await wait(Math.min(2200,500+(m.x?.length||8)*55))}typing=false;add('you',{...m})}ok=true;
+  }catch(e){if(e?.name!=='AbortError'&&!document.hidden)note(e?.status===429?'Gemini 무료 사용량에 닿았어요. 조금 뒤에 다시 해 주세요.':e?.status===404?'고른 모델을 쓸 수 없어요. 연결 설정에서 다른 모델을 골라 주세요.':e?.status===400||e?.status===403?'Gemini 키를 확인해 주세요.':e?.status===0?'이번 답장은 Gemini가 만들지 못했어요.':'답장을 받지 못했어요.',true)}
+  busy=false;typing=false;draw();if(ok){handed=0;sync();const i=msgs.findIndex(m=>m.id===seen);if(msgs.slice(i+1).some(m=>m.w==='me'))timer=setTimeout(()=>reply(false),1200)}}
+function send(o){add('me',o);clearTimeout(timer);sync();timer=setTimeout(()=>reply(false),1800)}
+// 답장 전에 앱을 내리면 GitHub Actions에 맡기고, 돌아오면 이어받음
+async function shown(){await pull();if(msgs.at(-1)?.w!=='me'||busy)return;const ago=Date.now()-handed;
+  if(handed&&ago>12e3&&ago<12e4){typing=true;draw();while(!document.hidden&&msgs.at(-1)?.w==='me'&&Date.now()-handed<12e4&&!busy){await wait(6e3);await pull()}typing=busy;draw()}
+  if(!document.hidden&&!busy&&msgs.at(-1)?.w==='me'){clearTimeout(timer);timer=setTimeout(()=>reply(false),800)}}
+document.addEventListener('visibilitychange',()=>{if(!ready)return;
+  if(document.hidden){if(db&&sub&&msgs.at(-1)?.w==='me'){clearTimeout(timer);ctl?.abort();handed=Date.now();run('reply',{keepalive:true}).catch(()=>{handed=0})}}else shown()});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='pull')pull()});
+$('bar').onsubmit=e=>{e.preventDefault();const x=$('msg').value.trim();if(!x||!ready)return;$('msg').value='';$('msg').style.height='';send({x:x.slice(0,3000)});$('msg').focus()};
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('bar').requestSubmit()}};
+$('msg').oninput=()=>{const m=$('msg');m.style.height='44px';m.style.height=Math.min(120,m.scrollHeight)+'px';if(msgs.at(-1)?.w==='me'&&!busy){clearTimeout(timer);timer=setTimeout(()=>reply(false),4000)}};
+function tray(){const T=$('tray');T.replaceChildren(...[...mine.map(m=>m.id),...(cfg.mochi===false?[]:NAMES)].map(k=>{const b=el('button');b.type='button';if(Object.hasOwn(S,k))b.innerHTML=art(k);else b.append(img(mine.find(m=>m.id===k).src));b.onclick=()=>{T.hidden=true;$('stk').setAttribute('aria-expanded',false);send({s:k})};return b}));if(!T.children.length)T.append(el('p','','설정에서 스티커를 추가해 주세요.'))}
+$('stk').onclick=()=>{const T=$('tray');T.hidden=!T.hidden;$('stk').setAttribute('aria-expanded',!T.hidden);if(!T.hidden)tray();$('log').scrollTop=1e9};
+$('poke').onclick=()=>{if(ready)reply(true)};$('retry').onclick=()=>reply(lastFirst);
+// 캐릭터 설정
+const F=['name','status','me','rel','persona','tone','memo','max','gap','q1','q2','bg'];
+function skins(){const o=[...(newtheme?[['theme',[newtheme.name,'#ececec']]]:[]),...Object.entries(SK)];$('skins').replaceChildren(...o.map(([k,[n,c]])=>{const b=el('button','',n);b.type='button';b.dataset.k=k;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',k===skin);b.onclick=()=>{skin=k;skins()};return b}))}
+function openSet(){F.forEach(k=>$('s-'+k).value=cfg[k]);$('s-first').checked=cfg.first;$('s-mochi').checked=cfg.mochi;skin=cfg.skin;photo=cfg.photo;newbg=bgimg;newtheme=theme;for(const i of['photo','bgfile','theme'])$('s-'+i).value='';$('s-msg').textContent='';wiping=false;$('wipe').textContent='대화 모두 지우기';skins();list();$('dlg').showModal()}
+let wiping=false;$('open').onclick=openSet;$('close').onclick=()=>$('dlg').close();$('link').onclick=()=>{$('dlg').close();openSetup()};
+const say=t=>$('s-msg').textContent=t;
+$('f').onsubmit=e=>{e.preventDefault();const n={...cfg,skin,photo,first:$('s-first').checked,mochi:$('s-mochi').checked};F.forEach(k=>{const v=$('s-'+k).value;n[k]=['max','gap','q1','q2'].includes(k)?+v:v.trim()});n.name||='이름 없음';n.me||='너';
+  const t=newtheme!==theme||newbg!==bgimg;cfg=n;theme=newtheme;bgimg=newbg;keep('cfg',cfg);if(t){keep('theme',theme);keep('bgimg',bgimg);backup('theme.enc')}sync();$('dlg').close();paint();draw()};
+const raw=f=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result);r.onerror=n;r.readAsDataURL(f)});
+async function shrink(file,px){const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();const r=Math.min(1,px/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,i.width*r);c.height=Math.max(1,i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL(px>400?'image/jpeg':'image/webp',.85)}finally{URL.revokeObjectURL(u)}}
+$('s-photo').onchange=async e=>{const f=e.target.files[0];if(f)try{photo=await shrink(f,160)}catch{say('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요.')}};
+$('s-bgfile').onchange=async e=>{const f=e.target.files[0];if(f)try{newbg=await shrink(f,1600);$('s-bg').value='photo'}catch{say('이 사진은 열 수 없어요. JPG나 PNG로 해 주세요.')}};
+$('s-stick').onchange=async e=>{for(const f of e.target.files)try{mine.push({id:'c'+Date.now()+Math.random().toString(36).slice(2,6),src:f.type==='image/gif'&&f.size<1e6?await raw(f):await shrink(f,240),name:''})}catch{say('열 수 없는 이미지가 있었어요. JPG나 PNG로 해 주세요.')}e.target.value='';stk()};
+const stk=()=>{keep('stk',mine);list();if(!$('tray').hidden)tray();clearTimeout(stk.t);stk.t=setTimeout(()=>{backup('stk.enc');sync()},3000)};
+function list(){$('mine').replaceChildren(...mine.map(m=>{const d=el('div'),n=el('input'),x=el('button','','삭제');n.value=m.name||'';n.maxLength=20;n.placeholder='스티커 이름';n.setAttribute('aria-label','스티커 이름');n.onchange=()=>{m.name=clean(n.value);stk()};x.type='button';x.onclick=()=>{mine=mine.filter(y=>y!==m);stk();draw()};d.append(img(m.src),n,x);return d}))}
+$('wipe').onclick=()=>{if(busy)return;if(!wiping){wiping=true;$('wipe').textContent='정말 지울까요? 되돌릴 수 없어요';return}clearTimeout(timer);msgs=[];wiped=Date.now();keep('msgs',msgs);keep('wiped',wiped);sync();$('dlg').close();draw()};
+// 카톡 테마(.ktheme) 읽기
+async function unzip(buf){const d=new DataView(buf),o={};let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;let p=d.getUint32(e+16,true);
+  for(let n=d.getUint16(e+10,true);n--;){const m=d.getUint16(p+10,true),z=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),h=d.getUint32(p+42,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl)),s=h+30+d.getUint16(h+26,true)+d.getUint16(h+28,true);
+    if(!name.endsWith('/'))o[name.split('/').pop()]=async()=>{const b=new Blob([new Uint8Array(buf,s,z)]);return new Uint8Array(await(m?new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))):new Response(b)).arrayBuffer())};
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}return o}
+async function readTheme(file){const z=await unzip(await file.arrayBuffer()),cn=Object.keys(z).find(k=>/\.css$/i.test(k));if(!cn)throw 0;const css=new TextDecoder().decode(await z[cn]()).replace(/\/\*[\s\S]*?\*\//g,'');
+  const sec=n=>css.match(new RegExp(n+'\\s*\\{([^}]*)\\}'))?.[1]||'',val=(s,k)=>s.match(new RegExp('(?:^|[\\s;])'+k+'\\s*:\\s*([^;]+);'))?.[1].trim()||'',col=(s,k,f)=>{const v=val(s,k);return/^#[\da-f]{3,8}$/i.test(v)?v:f};
+  const pic=async n=>{n=n.match(/'([^']+)'/)?.[1];if(!n)return null;const b=n.replace(/(@\dx)?\.png$/i,''),f=['@3x.png','@2x.png','.png'].map(x=>b+x).find(x=>z[x]);if(!f)return null;const src='data:image/png;base64,'+b64(await z[f]()),i=new Image();i.src=src;await i.decode();return{src,w:i.naturalWidth,h:i.naturalHeight,k:+f.match(/@(\d)x/)?.[1]||1}};
+  const T={name:(css.match(/theme-name\s*:\s*'([^']+)'/)?.[1]||'내 테마').slice(0,24),im:{},v:{}},room=sec('BackgroundStyle-ChatRoom'),bar=sec('InputBarStyle-Chat'),px=n=>n+'px';
+  for(const[w,n]of[['me','MessageCellStyle-Send'],['you','MessageCellStyle-Receive']]){const s=sec(n);
+    for(const[i,k]of[[1,'-ios-background-image'],[2,'-ios-group-background-image']]){const v=val(s,k),p=await pic(v);if(!p)continue;T.im[w+i]=p.src;const c=[...v.replace(/'[^']*'/,'').matchAll(/([\d.]+)px/g)].map(x=>+x[1]),W=p.w/p.k,H=p.h/p.k,x=c[0]??W/2-1,y=c[1]??H/2-1,e=[y,W-x-1,H-y-1,x].map(a=>Math.max(0,a));T.v[`--${w}${i}w`]=e.map(px).join(' ');T.v[`--${w}${i}s`]=e.map(a=>Math.round(a*p.k)).join(' ');T.v[`--${w}min`]=px(W);T.v[`--${w}minh`]=px(H)}
+    if(!T.im[w+1])throw 0;if(!T.im[w+2]){T.im[w+2]=T.im[w+1];T.v[`--${w}2w`]=T.v[`--${w}1w`];T.v[`--${w}2s`]=T.v[`--${w}1s`]}
+    const q=[...val(s,'-ios-title-edgeinsets').matchAll(/([\d.]+)px/g)].map(x=>+x[1]),[t,l,b,r]=q.length===4?q:[9,13,7,13];T.v[`--${w}pad`]=[t,r,b,l].map(px).join(' ');T.v[w==='me'?'--mei':'--youi']=col(s,'-ios-text-color','#333')}
+  T.im.bg=(await pic(val(room,'-ios-background-image')))?.src||'';T.im.face=(await pic(val(sec('DefaultProfileStyle'),'-ios-profile-images')))?.src||'';
+  T.v['--bg']=col(room,'background-color','#fafafa');T.v['--bar']=col(bar,'background-color','#fafafa');
+  const lum=h=>{h=h.slice(1);if(h.length<6)h=[...h].map(c=>c+c).join('');const[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return r*.3+g*.59+b*.11},dark=lum(T.v['--bar'])<128,db=lum(T.v['--bg'])<128;
+  Object.assign(T.v,{'--ink':dark?'#f5f5f5':'#333','--acc':dark?'#f5f5f5':'#333','--sub':db?'#d0d0d0':'#6b6b6b','--you':dark?'#ffffff24':'#0000000f','--goc':col(bar,'-ios-send-normal-background-color','#d9d9d9')});T.v['--goi']=lum(T.v['--goc'])<128?'#fff':'#222';return T}
+$('s-theme').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{newtheme=await readTheme(f);skin='theme';skins();say(`"${newtheme.name}" 테마를 읽었어요. 저장을 누르면 바뀌어요.`)}catch{say('이 테마 파일은 읽을 수 없어요. 아이폰용 .ktheme 파일인지 확인해 주세요.')}};
+// 연결 설정
+const st=(n,t,ok)=>{const s=$('c'+n);s.textContent=t;s.dataset.ok=ok?1:''};
+const code=()=>btoa(JSON.stringify(B)),newB=async g=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),{d,x,y}=await crypto.subtle.exportKey('jwk',p.privateKey);return{g,k:b64(crypto.getRandomValues(new Uint8Array(32))),v:{d,x,y}}};
+const alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+function openSetup(){$('home').hidden=!!alone;$('repo').textContent=repo||'(github.io 주소에서 열면 자동으로 나와요)';$('sec').href=repo?`https://github.com/${repo}/settings/secrets/actions/new`:'https://github.com';
+  st(1,B?.g?'연결됨':'',B?.g);st(2,db?'연결됨':'',db);st(4,sub?'켜짐':'',sub);$('setup').showModal();if(B?.g)fillModels().catch(()=>{})}
+$('setx').onclick=()=>$('setup').close();
+async function fillModels(){const l=await models(B.g);if(!l.length)throw 0;if(!l.includes(cfg.model))cfg.model=l.includes('gemini-flash-latest')?'gemini-flash-latest':l.filter(x=>/flash/.test(x)&&!/lite|preview|exp/.test(x)).sort().at(-1)||l[0];$('model').replaceChildren(...l.map(x=>new Option(x,x,false,x===cfg.model)));$('mw').hidden=false;keep('cfg',cfg)}
+$('model').onchange=()=>{cfg.model=$('model').value;keep('cfg',cfg);sync()};
+$('g-go').onclick=async()=>{const g=$('g-key').value.trim();if(!g)return;st(1,'확인하는 중…');const old=B;try{B=B?{...B,g}:await newB(g);await fillModels();await keep('B',B);$('g-key').value='';st(1,old&&old.g!==g?'바꿨어요. 3단계 코드도 다시 복사해 붙여 넣어 주세요.':'연결됨',1);draw()}catch(e){B=old;st(1,e?.status===400||e?.status===403?'키가 맞지 않아요.':'연결하지 못했어요. 잠시 뒤 다시 해 주세요.')}};
+$('r-go').onclick=async()=>{try{const b=JSON.parse(atob($('r-code').value.trim()));if(!b.g||un64(b.k).length!==32||!b.v?.d)throw 0;B=b;await keep('B',B);$('r-code').value='';st(1,'설정 코드를 불러왔어요. 2단계를 하면 대화도 돌아와요.',1);await fillModels()}catch{st(1,'설정 코드가 맞지 않아요.')}};
+const YML=`name: mongle
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: string
+        default: reply
+permissions:
+  contents: write
+concurrency:
+  group: mongle
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: git clone -q --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$REPO" app && node app/server.mjs
+        env:
+          MONGLE: \${{ secrets.MONGLE }}
+          GH_TOKEN: \${{ github.token }}
+          REPO: \${{ github.repository }}
+          MODE: \${{ inputs.mode || 'cron' }}
+`;
+async function connect(t){const d=store(repo,t,B.k),r=await d.api('');base=r.default_branch;
+  try{await d.api('/git/ref/heads/data')}catch(e){if(e.status!==404)throw e;const h=await d.api('/git/ref/heads/'+base);await d.api('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/data',sha:h.object.sha})})}
+  const w='/contents/.github/workflows/mongle.yml';let m=null;try{m=await d.api(w+'?ref='+base)}catch(e){if(e.status!==404)throw e}
+  if(!m||new TextDecoder().decode(un64(m.content))!==YML)await d.api(w,{method:'PUT',body:JSON.stringify({message:'mongle',content:btoa(YML),branch:base,...(m?{sha:m.sha}:{})})});
+  // 예전 데이터가 있으면 이어받고, 다른 코드로 잠긴 것이면 새로 시작
+  let s=null;try{s=await d.get('state.enc')}catch(e){if(e.status)throw e}
+  try{await d.get('out.enc')}catch(e){if(e.status)throw e;await d.put('out.enc',[])}
+  if(s&&!msgs.length){cfg={...cfg,...s.cfg};msgs=s.msgs;wiped=s.wiped||0;for(const n of['stk.enc','theme.enc'])try{const v=await d.get(n);if(v)n==='stk.enc'?mine=v:{theme,bgimg}=v}catch{}
+    for(const[k,v]of Object.entries({cfg,msgs,wiped,theme,bgimg,stk:mine}))keep(k,v)}
+  db=d;tok=t;keep('tok',t);keep('base',base);paint();draw();await db.put('state.enc',full());if(mine.length)backup('stk.enc');if(theme||bgimg)backup('theme.enc');await pull()}
+$('t-go').onclick=async()=>{const t=$('t-key').value.trim();if(!t)return;if(!B)return st(2,'1단계를 먼저 해 주세요.');if(!repo)return st(2,'GitHub Pages 주소(…github.io)로 열어야 해요.');st(2,'연결하는 중…');$('t-go').disabled=true;
+  try{await connect(t);$('t-key').value='';st(2,'연결됨',1)}catch(e){st(2,e?.status===401?'토큰이 맞지 않아요.':e?.status===403||e?.status===404?'권한이 모자라요. 이 저장소를 골랐는지, Contents·Actions·Workflows가 모두 Read and write인지 확인해 주세요.':'연결하지 못했어요. 잠시 뒤 다시 해 주세요.')}$('t-go').disabled=false};
+$('copy').onclick=async()=>{if(!B)return st(3,'1단계를 먼저 해 주세요.');try{await navigator.clipboard.writeText(code());st(3,'복사했어요. GitHub에 붙여 넣어 주세요.',1)}catch{const a=$('codebox');a.hidden=false;a.value=code();a.select();st(3,'아래 글자를 길게 눌러 전부 복사해 주세요.')}};
+$('p-go').onclick=async()=>{if(!db)return st(4,'2단계를 먼저 해 주세요.');if(!('PushManager'in window))return st(4,'홈 화면에 추가한 앱에서 열어야 알림을 켤 수 있어요.');
+  try{if(await Notification.requestPermission()!=='granted')return st(4,'알림이 막혀 있어요. 폰 설정에서 알림을 허용해 주세요.');
+    const r=await navigator.serviceWorker.ready,k=Uint8Array.from([4,...un64(B.v.x),...un64(B.v.y)]),old=await r.pushManager.getSubscription();if(old&&url64(old.options.applicationServerKey||new Uint8Array())!==url64(k))await old.unsubscribe();
+    sub=(await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})).toJSON();await keep('sub',sub);st(4,'테스트 알림을 부르는 중…');await db.put('state.enc',full());await run('test');st(4,'켰어요. 1~2분 안에 테스트 알림이 와요. 안 오면 3단계를 다시 확인해 주세요.',1)}
+  catch(e){st(4,e?.status?ghErr(e):'알림을 켜지 못했어요. 앱을 닫았다 다시 열어 해 보세요.')}};
+// 클로드판 몽글톡에서 옮겨 오기
+$('i-go').onclick=()=>{try{const d=JSON.parse($('i-code').value);if(!d.cfg||!Array.isArray(d.msgs))throw 0;const{skin:_,...c}=d.cfg;cfg={...cfg,...c,skin:cfg.skin,model:cfg.model};msgs=d.msgs.filter(m=>m&&m.id&&m.t&&(m.w==='me'||m.w==='you')).map(({id,t,w,x,s})=>({id,t,w,...(s?{s}:{x:String(x||'')})}));mine=(d.mine||[]).filter(m=>safe(m.src)).map(({id,name,src})=>({id,name:clean(name||''),src}));
+  for(const[k,v]of Object.entries({cfg,msgs,stk:mine}))keep(k,v);$('i-code').value='';st(5,'옮겼어요.',1);backup('stk.enc');sync();paint();draw()}catch{st(5,'옮기기 코드가 맞지 않아요. 전부 복사했는지 확인해 주세요.')}};
+addEventListener('unhandledrejection',e=>e.preventDefault());
+navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
+try{const[c,m,s,t,g,b,k,u,w,bb]=await Promise.all(['cfg','msgs','stk','theme','bgimg','B','tok','sub','wiped','base'].map(load));cfg={...cfg,...c};msgs=m||[];mine=s||[];theme=t||null;bgimg=g||'';B=b||null;tok=k||'';sub=u||null;wiped=w||0;base=bb||'main';if(B&&tok&&repo)db=store(repo,tok,B.k)}catch{note('이 기기의 저장 공간을 열 수 없어요. 개인정보 보호 모드인지 확인해 주세요.')}
+ready=true;paint();draw();if(db)shown();
+</script>
+</body>
+</html>
