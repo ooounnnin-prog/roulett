@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.11"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.12"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -199,7 +199,8 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
   <label>내 배경 이미지<input type="file" id="s-bgfile" accept="image/*"></label>
   <label class="ck"><input type="checkbox" id="s-first">먼저 연락하기</label>
   <label class="ck"><input type="checkbox" id="s-nag">답이 없으면 따지기</label>
-  <p>앱이 꺼져 있어도 마지막 대화에서 최소 간격이 지나면 먼저 연락해요. 답이 없으면 두 번까지만 보내요.</p>
+  <label class="ck"><input type="checkbox" id="s-always">간격마다 꼭 보내기</label>
+  <p>앱이 꺼져 있어도 마지막 대화에서 최소 간격이 지나면 먼저 연락해요. 꼭 보내기를 켜면 조용한 시간만 빼고 간격마다 계속 와요. 끄면 하루 횟수를 지키고, 답이 없을 때 두 번까지만 보내요.</p>
   <label>하루에 최대 몇 번<input type="number" id="s-max" min="1" max="10" inputmode="numeric"></label>
   <label>마지막 대화 뒤 최소 몇 시간<input type="number" id="s-gap" min="1" max="48" inputmode="numeric"></label>
   <label>조용한 시간 시작 (0~23시)<input type="number" id="s-q1" min="0" max="23" inputmode="numeric"></label>
@@ -263,7 +264,7 @@ const S={
 const art=(k,lab=1)=>{const [e,x]=S[k];return `<svg viewBox="0 0 160 ${lab?178:150}" role="img" aria-label="${k} 이모티콘"><path d="M80 44q-3-14 2-24" fill="none" stroke="#4f8f4a" stroke-width="5"/><path d="M82 24q4-20 26-15-3 19-26 15M80 26q-6-16-24-10 5 16 24 10" fill="#7cc06e"/><path d="M80 40c38 0 58 28 58 58 0 32-26 42-58 42s-58-10-58-42c0-30 20-58 58-58" fill="#fffaf5" stroke="#4b2f38" stroke-width="4"/><path d="M130 82c14 44-22 56-62 54 38-4 58-18 62-54" fill="#f3ddd8"/><g fill="#4b2f38">${eyes[e]}</g><ellipse cx="47" cy="96" rx="9" ry="6" fill="#f9b3c2"/><ellipse cx="113" cy="96" rx="9" ry="6" fill="#f9b3c2"/><path d="M74 94q6 7 12 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>${x}${lab?`<text x="80" y="170" text-anchor="middle" font-size="24" font-family="Gowun Dodum,sans-serif" fill="#4b2f38" stroke="#fff" stroke-width="6" paint-order="stroke">${k}</text>`:''}</svg>`};
 
 const SK={simple:['심플','#ececec'],milk:['딸기우유','#fbdfe7'],butter:['버터','#fdeeb9'],soda:['소다','#c6ecec'],night:['밤하늘','#3c3059']};
-let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',look:'',mep:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
+let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',look:'',mep:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,always:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
 let dia=[],dys=[],cms=[],songs=[],rd=0,pics=[],lim=200,hits=[],hi=-1,fq='';
 let qa=[],lets=[],mail=[],mem={text:'',t:0},wxd=null,seen=0,city=null,view='h';
 let msgs=[],mine=[],theme=null,bgimg='',B=null,tok='',sub=null,wiped=0,db=null,ready=false,busy=false,typing=false,timer=0,handed=0,ctl=null,lastFirst=false,skin,photo,newbg,newtheme;
@@ -360,7 +361,7 @@ $('retry').onclick=()=>reply(lastFirst);
 // 캐릭터 설정
 const F=['name','status','me','mep','rel','persona','look','tone','memo','max','gap','q1','q2','bg','qh','wxh'];
 function skins(){const o=[...(newtheme?[['theme',[newtheme.name,'#ececec']]]:[]),...Object.entries(SK)];$('skins').replaceChildren(...o.map(([k,[n,c]])=>{const b=el('button','',n);b.type='button';b.dataset.k=k;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',k===skin);b.onclick=()=>{skin=k;skins()};return b}))}
-function openSet(){F.forEach(k=>$('s-'+k).value=cfg[k]);$('s-first').checked=cfg.first;$('s-mochi').checked=cfg.mochi;$('s-dark').value=cfg.dark;$('s-z').value=cfg.z;$('s-snd').checked=cfg.snd;$('s-mus').checked=cfg.mus;album();for(const k of['nag','pho','q','mail','wx'])$('s-'+k).checked=cfg[k];$('s-mem').value=mem.text;city=cfg.city;$('s-city').value=city?.name||'';$('cities').replaceChildren();skin=cfg.skin;photo=cfg.photo;newbg=bgimg;newtheme=theme;for(const i of['photo','bgfile','theme'])$('s-'+i).value='';for(const b of document.querySelectorAll('.pick'))b.textContent='고르기';$('s-msg').textContent='';wiping=false;$('wipe').textContent='대화와 자동 기억 지우기';skins();list();$('dlg').showModal()}
+function openSet(){F.forEach(k=>$('s-'+k).value=cfg[k]);$('s-first').checked=cfg.first;$('s-mochi').checked=cfg.mochi;$('s-dark').value=cfg.dark;$('s-z').value=cfg.z;$('s-snd').checked=cfg.snd;$('s-mus').checked=cfg.mus;album();for(const k of['always','nag','pho','q','mail','wx'])$('s-'+k).checked=cfg[k];$('s-mem').value=mem.text;city=cfg.city;$('s-city').value=city?.name||'';$('cities').replaceChildren();skin=cfg.skin;photo=cfg.photo;newbg=bgimg;newtheme=theme;for(const i of['photo','bgfile','theme'])$('s-'+i).value='';for(const b of document.querySelectorAll('.pick'))b.textContent='고르기';$('s-msg').textContent='';wiping=false;$('wipe').textContent='대화와 자동 기억 지우기';skins();list();$('dlg').showModal()}
 let wiping=false;$('open').onclick=openSet;$('close').onclick=()=>$('dlg').close();
 // 제목 줄이나 창 밖을 누르면 닫기 (캐릭터 설정은 저장하고 닫음)
 for(const[id,done]of[['dlg',()=>$('f').requestSubmit()],['setup',()=>$('setup').close()],['zoom',()=>$('zoom').close()],['side',()=>$('side').close()]]){const d=$(id);d.querySelector('.top')?.addEventListener('click',done);let out=false;d.addEventListener('pointerdown',e=>{out=e.target===d});d.addEventListener('click',e=>{if(out&&e.target===d)done()})}
@@ -368,7 +369,7 @@ $('dlg').addEventListener('cancel',e=>{if(e.target===$('dlg')){e.preventDefault(
 // 영어로 나오는 파일 버튼 대신 한글 버튼
 for(const i of document.querySelectorAll('dialog input[type=file]')){i.classList.add('off');const b=el('span','pick','고르기');i.after(b);i.addEventListener('change',()=>{const n=i.files.length;if(n)b.textContent=n>1?`${n}개 골랐어요`:'골랐어요'})}$('link').onclick=()=>{$('dlg').close();openSetup()};
 const say=t=>$('s-msg').textContent=t;
-$('f').onsubmit=e=>{e.preventDefault();const n={...cfg,skin,photo,first:$('s-first').checked,mochi:$('s-mochi').checked,dark:$('s-dark').value,z:$('s-z').value,snd:$('s-snd').checked,mus:$('s-mus').checked,nag:$('s-nag').checked,pho:$('s-pho').checked,q:$('s-q').checked,mail:$('s-mail').checked,wx:$('s-wx').checked,city:$('s-city').value.trim()?city:null};mem={...mem,text:$('s-mem').value.trim()};keep('mem',mem);F.forEach(k=>{const v=$('s-'+k).value;n[k]=['max','gap','q1','q2','qh','wxh'].includes(k)?Math.min(+$('s-'+k).max,Math.max(+$('s-'+k).min,Math.round(+v)||0)):v.trim()});n.name||='이름 없음';n.me||='너';
+$('f').onsubmit=e=>{e.preventDefault();const n={...cfg,skin,photo,first:$('s-first').checked,mochi:$('s-mochi').checked,dark:$('s-dark').value,z:$('s-z').value,snd:$('s-snd').checked,mus:$('s-mus').checked,always:$('s-always').checked,nag:$('s-nag').checked,pho:$('s-pho').checked,q:$('s-q').checked,mail:$('s-mail').checked,wx:$('s-wx').checked,city:$('s-city').value.trim()?city:null};mem={...mem,text:$('s-mem').value.trim()};keep('mem',mem);F.forEach(k=>{const v=$('s-'+k).value;n[k]=['max','gap','q1','q2','qh','wxh'].includes(k)?Math.min(+$('s-'+k).max,Math.max(+$('s-'+k).min,Math.round(+v)||0)):v.trim()});n.name||='이름 없음';n.me||='너';
   const t=newtheme!==theme||newbg!==bgimg;cfg=n;theme=newtheme;bgimg=newbg;keep('cfg',cfg);if(t){keep('theme',theme);keep('bgimg',bgimg);backup('theme.enc')}sync();$('dlg').close();paint();draw();wxd=null;sky();quest();letters()};
 const raw=f=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result);r.onerror=n;r.readAsDataURL(f)});
 async function shrink(file,px){const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();const r=Math.min(1,px/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,i.width*r);c.height=Math.max(1,i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL(px>400?'image/jpeg':'image/webp',.85)}finally{URL.revokeObjectURL(u)}}

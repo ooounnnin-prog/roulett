@@ -5,11 +5,12 @@ import{push}from'./push.mjs';
 const E=process.env,MODE=E.MODE||'cron';
 const day=ymd,merge=(a,b)=>[...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.t-y.t);
 export const quiet=(c,h)=>{const a=+c.q1,b=+c.q2;return a===b?false:a<b?h>=a&&h<b:h>=a||h<b};
-// 실행 횟수에 기대지 않게, 보낼 시각을 마지막 메시지로 미리 정함: 최소 간격 + 0~90분
+// 실행 횟수에 기대지 않게, 보낼 시각을 마지막 메시지로 미리 정함: 최소 간격 + 간격의 최대 1/6 (1시간이면 0~10분)
 const luck=id=>{let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return h%997/997};
 export function wants(st,msgs,now=Date.now(),rnd){
   const c=st.cfg,last=msgs.at(-1);if(c.first===false||!last||quiet(c,hourOf(now,st.tz)))return false;
-  if(now-last.t<c.gap*36e5+(rnd??luck(last.id))*54e5)return false;
+  if(now-last.t<c.gap*36e5+(rnd??luck(last.id))*Math.min(54e5,c.gap*36e5/6))return false;
+  if(c.always!==false)return true; // 간격마다 꼭 보내기: 하루 횟수와 답장 여부를 따지지 않음
   const p=msgs.filter(m=>m.p&&m.g&&m.k!=='wx'),today=new Set(p.filter(m=>day(m.t,st.tz)===day(now,st.tz)).map(m=>m.g));if(today.size>=c.max)return false;
   const mine=msgs.findLast(m=>m.w==='me')?.t||0;if(new Set(p.filter(m=>m.t>mine).map(m=>m.g)).size>=2)return false; // 답이 없으면 두 번까지만
   return true}
