@@ -25,7 +25,7 @@ export const hm=(t,tz)=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',m
 export const dy=(t,tz)=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:tz});
 const own=(st,s)=>NAMES.includes(s)?s:st.stk.find(x=>x.id===s)?.name;
 const safety='노골적인 성적 묘사는 하지 않는다. 설정이나 대화에서 캐릭터나 상대가 미성년자로 보이면 연애 감정 없이 대한다. 상대가 진지하게 AI인지 물으면 솔직하게 답한다. 상대가 실제로 위험하거나 자해를 생각하는 것 같으면 연기를 멈추고 진심으로 안부를 묻고 주변 사람이나 전문 상담의 도움을 권한다.';
-const line=(st,m)=>`[${new Date(m.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:st.tz})}] ${m.w==='me'?st.cfg.me:st.cfg.name}: ${m.s?`[스티커:${own(st,m.s)||'직접 올린 이미지'}]`:m.ph?`[사진:${m.ph}]`:m.x}${m.h?' (♥)':''}`;
+const line=(st,m)=>`[${new Date(m.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:st.tz})}] ${m.w==='me'?st.cfg.me:st.cfg.name}: ${m.s?`[스티커:${own(st,m.s)||'직접 올린 이미지'}]`:m.ph?`[사진:${m.ph}]`:m.mu?`[노래:${m.mu}]`:m.mt?`(노래 공유: ${m.mt}) ${m.x}`:m.x}${m.h?' (♥)':''}`;
 // 모든 프롬프트가 함께 쓰는 캐릭터 정보와 최근 대화
 const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round((Date.now()-last.t)/6e4):0,qa=(st.qa||[]).filter(q=>q.me&&q.you).slice(-3),L=[...(st.let||[]),...(st.mail||[])].sort((a,b)=>a.t-b.t).slice(-2);
   return `너는 메신저 롤플레이에서 가상의 성인 캐릭터 "${cfg.name}"를 연기한다. 상대는 "${cfg.me}"다.
@@ -36,6 +36,7 @@ const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round
 <지난_일_기억>${st.mem?.text||''}</지난_일_기억>
 <최근_질문과_답>${qa.map(q=>`Q. ${q.q}\n${cfg.me}: ${q.me}\n${cfg.name}: ${q.you}`).join('\n')}</최근_질문과_답>
 <최근_편지>${L.map(l=>`${l.w==='me'?cfg.me:cfg.name}: ${l.x.slice(0,500)}`).join('\n')}</최근_편지>
+<교환일기>${[...(st.dia||[]),...(st.dy||[])].sort((a,b)=>a.t-b.t).slice(-2).map(l=>`${l.w==='me'?cfg.me:cfg.name}: ${l.x.slice(0,500)}`).join('\n')}</교환일기>
 <대화>
 ${msgs.slice(-n).map(m=>line(st,m)).join('\n')||'(아직 없음)'}
 </대화>
@@ -46,7 +47,7 @@ export function prompt(st,first){
 ${first==='wx'?'이번에는 네가 먼저 연락해 오늘 날씨를 알려 준다. 위 날씨의 기온과 비나 눈 소식을 정확히 넣고, 옷차림이나 우산을 네 말투로 챙겨 준다. 없는 날씨 정보는 지어내지 않는다.':first?'이번에는 네가 먼저 연락한다. 지금 시간대와 지난 대화에 어울리는 구체적인 용건이나 일상으로 말을 건다. '+(st.cfg.nag===false?'답이 없었다고 탓하거나 죄책감을 주지 않는다.':'상대가 한동안 답이 없었다면 성격대로 왜 답이 없냐고 따지거나 투덜대고 삐져도 된다. 매번 그러지는 말고, 자해나 죽음을 들먹여 붙잡지는 않는다.'):'상대의 마지막 메시지들에 답한다.'}
 형식: 실제 메신저처럼 한 줄에 말풍선 하나, 1~3줄. 각 줄은 짧게. 지문, 따옴표, 이름표, 시간 표시는 쓰지 않는다. 앞에서 쓴 표현을 되풀이하지 않는다.
 ${names.length?`어울릴 때만 가끔 한 줄로 스티커를 보낸다: ${names.map(n=>`[스티커:${n}]`).join(' ')}`:''}
-${st.cfg.pho===false?'':`아주 가끔, 보여 줄 것이 정말 있을 때만 한 줄로 사진을 보낸다: [사진:무엇을 찍었는지 짧은 설명]${(st.pic||[]).some(p=>p.name)?`\n사진첩에 있는 사진은 이름을 그대로 쓴다: ${st.pic.filter(p=>p.name).map(p=>`[사진:${p.name}]`).join(' ')}`:''}\n`}상대의 마지막 메시지가 특히 마음에 들 때만 가끔, 답장과 함께 한 줄로 [하트]라고 쓰면 그 메시지에 하트가 눌린다. 대화에서 (♥)는 받은 사람이 하트를 누른 메시지라는 표시이고, 직접 쓰지 않는다.
+${st.cfg.pho===false?'':`아주 가끔, 보여 줄 것이 정말 있을 때만 한 줄로 사진을 보낸다: [사진:무엇을 찍었는지 짧은 설명]${(st.pic||[]).some(p=>p.name)?`\n사진첩에 있는 사진은 이름을 그대로 쓴다: ${st.pic.filter(p=>p.name).map(p=>`[사진:${p.name}]`).join(' ')}`:''}\n`}${st.cfg.mus===false?'':'가끔 대화에 어울릴 때만 한 줄로 노래를 보낸다: [노래:가수 - 제목]. 실제로 있는 노래만, 네 취향에 맞게.\n'}상대의 마지막 메시지가 특히 마음에 들 때만 가끔, 답장과 함께 한 줄로 [하트]라고 쓰면 그 메시지에 하트가 눌린다. 대화에서 (♥)는 받은 사람이 하트를 누른 메시지라는 표시이고, 직접 쓰지 않는다.
 ${safety}`}
 export const askPrompt=(st,q)=>`${who(st,30)}
 두 사람은 매일 같은 질문에 따로 답을 쓰고 나중에 서로 바꿔 본다. 너는 상대의 답을 아직 보지 못했다. 오늘의 질문: "${q}"
@@ -55,6 +56,23 @@ ${safety}`;
 export const mailPrompt=(st,l)=>`${who(st,30)}
 ${l?`상대가 편지를 보냈다.\n<받은_편지>\n${l.x}\n</받은_편지>\n이 편지에 답장을 쓴다. 상대가 쓴 이야기에 하나하나 마음을 담아 답한다.`:'이번에는 네가 먼저 편지를 쓴다. 최근에 있던 일이나 평소 말로 못 한 이야기를 담는다. 답장을 재촉하지 않는다.'}
 메신저보다 조금 차분하게, 그래도 네 말투로 300~600자. 문단을 나누고 첫 줄에 상대를 부르고 마지막 줄에 네 이름을 쓴다. 편지 본문만 쓴다.
+${safety}`;
+export const diaryPrompt=(st,d)=>`${who(st,30)}
+두 사람은 교환일기를 쓴다. 상대가 쓴 일기:
+<받은_일기>
+${d.x}
+</받은_일기>
+첫 줄에 상대의 일기에 남기는 댓글을 "[댓글] "로 시작해 한두 문장으로 쓴다. 그다음 줄부터 네 차례의 일기를 200~400자로 쓴다. 네 하루에 있던 구체적인 일과 속마음을 네 말투로 쓰고, 상대의 일기를 그대로 되풀이하지 않는다. 날짜와 이름표는 쓰지 않는다.
+${safety}`;
+export const cmPrompt=(st,post,list)=>`${who(st,20)}
+블로그처럼 글 아래에 댓글을 주고받는다.
+<글>
+${post}
+</글>
+<댓글>
+${list.map(c=>`${c.w==='me'?st.cfg.me:st.cfg.name}: ${c.x}`).join('\n')||'(아직 없음)'}
+</댓글>
+${list.at(-1)?.w==='me'?'상대의 마지막 댓글에 답글을 단다.':'상대가 쓴 내용을 보고 첫 댓글을 단다.'} 한두 문장, 네 말투로, 댓글 내용만 쓴다.
 ${safety}`;
 export const memPrompt=(st,ms)=>`두 사람의 메신저 대화에서 오래 기억할 내용을 정리한다. "${st.cfg.me}"는 사용자, "${st.cfg.name}"는 캐릭터다.
 <지금까지의_기억>
@@ -137,9 +155,9 @@ export async function weather(p){const r=await fetch(`https://api.open-meteo.com
 export async function places(q){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=ko&name='+encodeURIComponent(q));if(!r.ok)throw new Error('geo');return((await r.json()).results||[]).map(x=>({name:x.name,area:[x.admin1,x.country].filter(Boolean).join(', '),lat:Math.round(x.latitude*100)/100,lon:Math.round(x.longitude*100)/100}))}
 // AI 답을 말풍선 목록으로: {x:글}, {s:이모티콘}, {ph:사진 설명, pid:사진첩 id}. 하트는 o.heart
 export function bubbles(st,text){const o=[];
-  for(const l of text.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,7)){if(/^\[하트\]$/.test(l)){o.heart=true;continue}const f=l.match(/^\[사진:\s*(.+?)\]$/)?.[1]?.slice(0,120);if(f){const pid=(st.pic||[]).find(p=>p.name===f)?.id;o.push({ph:f,...(pid?{pid}:{})});continue}const n=l.match(/^\[스티커:\s*(.+?)\]$/)?.[1];
+  for(const l of text.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,7)){if(/^\[하트\]$/.test(l)){o.heart=true;continue}const f=l.match(/^\[사진:\s*(.+?)\]$/)?.[1]?.slice(0,120);if(f){const pid=(st.pic||[]).find(p=>p.name===f)?.id;o.push({ph:f,...(pid?{pid}:{})});continue}const u=l.match(/^\[노래:\s*(.+?)\]$/)?.[1]?.slice(0,120);if(u){o.push({mu:u});continue}const n=l.match(/^\[스티커:\s*(.+?)\]$/)?.[1];
     if(n){const s=st.stk.find(x=>x.name===n)?.id||(NAMES.includes(n)?n:'');if(s)o.push({s})}
-    else{const x=l.replace(/\[(스티커|사진):.*?\]|\[하트\]|\(♥\)/g,'').trim();if(x)o.push({x})}}
+    else{const x=l.replace(/\[(스티커|사진|노래):.*?\]|\[하트\]|\(♥\)/g,'').trim();if(x)o.push({x})}}
   if(!o.length)throw Object.assign(new Error('empty'),{status:0});return o}
 
 const G='https://generativelanguage.googleapis.com/v1beta/';

@@ -1,6 +1,6 @@
 // GitHub Actions에서 실행: 앱이 꺼져 있을 때 답장과 선톡을 만들고 알림을 보냄
 // 로그가 공개되므로 대화 내용은 절대 출력하지 않음
-import{store,prompt,mailPrompt,bubbles,gemini,weather,ymd,hourOf,qDue}from'./core.mjs';
+import{store,prompt,mailPrompt,diaryPrompt,bubbles,gemini,weather,ymd,hourOf,qDue}from'./core.mjs';
 import{push}from'./push.mjs';
 const E=process.env,MODE=E.MODE||'cron';
 const day=ymd,merge=(a,b)=>[...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.t-y.t);
@@ -23,23 +23,29 @@ async function main(){
   const a=await load();if(!a)return console.log('앱에서 저장한 내용이 아직 없어요.');
   const send=async d=>{if(!a.st.sub)return console.log('알림이 아직 켜져 있지 않아요.');console.log('push',await push(a.st.sub,B.v,site,d))};
   if(MODE==='test')return send({title:a.st.cfg.name,body:'알림이 잘 와요!',id:'test'});
-  const now=Date.now(),{cfg,tz}=a.st,today=ymd(now,tz),h=hourOf(now,tz),srv=await db.get('srv.enc')||{},mail=(await db.get('mail.enc')||[]);
+  const now=Date.now(),{cfg,tz}=a.st,today=ymd(now,tz),h=hourOf(now,tz),srv=await db.get('srv.enc')||{},mail=(await db.get('mail.enc')||[]),dia=(await db.get('dia.enc')||[]);
   a.st.wx=null;if(cfg.city)try{a.st.wx=await weather(cfg.city)}catch{console.log('날씨를 불러오지 못했어요.')}
-  a.st.mail=mail;const ask=p=>gemini(B.g,cfg.model,p);let err=null;
+  a.st.mail=mail;a.st.dy=dia;const ask=p=>gemini(B.g,cfg.model,p);let err=null;
   // 1) 채팅: 답장, 날씨 알림, 선톡 중 하나
   const last=a.msgs.at(-1),reply=last?.w==='me'&&(MODE==='reply'||now-last.t>12e4);
   const wx=!reply&&MODE==='cron'&&last?.w!=='me'&&cfg.wx&&a.st.wx&&h>=cfg.wxh&&h<cfg.wxh+4&&srv.wx!==today,first=!reply&&!wx&&MODE==='cron'&&last?.w!=='me'&&wants(a.st,a.msgs);
   if(reply||wx||first)try{
-    const o=bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},wx?'wx':first))),b=await load(); // 만드는 사이 앱에서 대화가 이어졌으면 보내지 않음
+    // 선톡은 미리 써 둔 것이 있으면 바로 보냄
+    const nx=srv.nx,o=first&&nx&&nx.last===last?.id&&now-nx.t<3*36e5?nx.o:bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},wx?'wx':first))),b=await load(); // 만드는 사이 앱에서 대화가 이어졌으면 보내지 않음
     if(b.msgs.at(-1)?.id!==last?.id)console.log('그 사이 대화가 이어져서 멈췄어요.');
     else{const t=Date.now(),g='g'+t,add=o.map((m,i)=>({...m,w:'you',t:t+i,id:`${g}-${i}`,g,p:reply?0:1,...(wx?{k:'wx'}:{})}));
-      await db.put('out.enc',[...b.out,...(o.heart&&reply?[{id:'h'+t,w:'h',t,to:last.id}]:[]),...add].slice(-60));if(wx){srv.wx=today;await db.put('srv.enc',srv)}
-      for(const m of add)await send({title:cfg.name,body:m.x||(m.ph?'사진을 보냈어요.':'이모티콘을 보냈어요.'),id:m.id});console.log('sent',add.length)}
+      await db.put('out.enc',[...b.out,...(o.heart&&reply?[{id:'h'+t,w:'h',t,to:last.id}]:[]),...add].slice(-60));if(wx||srv.nx){if(wx)srv.wx=today;delete srv.nx;await db.put('srv.enc',srv)}
+      for(const m of add)await send({title:cfg.name,body:m.x||(m.ph?'사진을 보냈어요.':m.mu?'노래를 보냈어요.':'이모티콘을 보냈어요.'),id:m.id,m});console.log('sent',add.length)}
   }catch(e){err=e}
   if(MODE==='cron'){
     // 2) 편지
     try{const l=mailDue(a.st,mail,now);if(l){const re=l==='first'?'':l.id,x=(await ask(mailPrompt({...a.st,msgs:a.msgs},re?l:null))).trim(),t=Date.now();
       await db.put('mail.enc',[...mail,{id:'l'+t,w:'you',t,x,re}]);await send({title:cfg.name,body:'편지가 도착했어요.',id:'l'+t,v:'l'});console.log('letter')}}catch(e){err=e}
+    // 교환일기: 내 일기를 받고 30분쯤 뒤에 댓글과 일기를 씀
+    try{const d=(a.st.dia||[]).at(-1);if(d&&!dia.some(x=>x.re===d.id)&&now-d.t>18e5&&!quiet(cfg,h)){let x=(await ask(diaryPrompt({...a.st,msgs:a.msgs},d))).trim(),cm='';const k=x.match(/^\[댓글\]\s*(.+)\n+/);if(k){cm=k[1].trim();x=x.slice(k[0].length).trim()}const t=Date.now();
+      await db.put('dia.enc',[...dia,{id:'d'+t,w:'you',t,x,re:d.id,cm}]);await send({title:cfg.name,body:'교환일기를 썼어요. 이제 내 차례예요.',id:'d'+t,v:'d'});console.log('diary')}}catch(e){err=e}
+    // 다음 선톡을 미리 써 두기
+    try{if(!reply&&!wx&&!first&&last&&last.w!=='me'&&cfg.first!==false&&!quiet(cfg,h)&&now-last.t>(cfg.gap-1)*36e5&&wants(a.st,a.msgs,now+36e5,0)&&!(srv.nx?.last===last.id&&now-srv.nx.t<25e5*3.6)){srv.nx={last:last.id,t:now,o:[...bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},true)))]};await db.put('srv.enc',srv);console.log('prepared')}}catch(e){console.log('미리 쓰기 건너뜀')}
     // 3) 오늘의 질문 알림
     try{if(cfg.q&&(a.st.qa||[]).length&&!quiet(cfg,h)&&srv.q!==today&&qDue(a.st,now)){await send({title:'오늘의 질문',body:'새 질문이 도착했어요. 먼저 답하면 '+cfg.name+'의 답이 열려요.',id:'q'+today,v:'q'});srv.q=today;await db.put('srv.enc',srv);console.log('question')}}catch(e){err=e}}
   if(err)throw err;console.log('끝')}
