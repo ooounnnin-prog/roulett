@@ -14,6 +14,13 @@ export function wants(st,msgs,now=Date.now(),rnd){
   const mine=msgs.findLast(m=>m.w==='me')?.t||0;if(new Set(p.filter(m=>m.t>mine).map(m=>m.g)).size>=2)return false; // 답이 없으면 두 번까지만
   return true}
 // 답장할 편지, 또는 먼저 쓸 차례('first')
+// 예비 날씨: 노르웨이 기상청 (api.met.no, CC BY 4.0)
+const SKY=[[/thunder/,'천둥번개'],[/snow/,'눈'],[/sleet/,'진눈깨비'],[/rain|drizzle/,'비'],[/fog/,'안개'],[/partly|fair/,'구름 조금'],[/cloudy/,'흐림'],[/clear/,'맑음']];
+export function met(j,name,tz,now=Date.now()){const L=j.properties.timeseries.map(x=>({t:Date.parse(x.time),c:x.data.instant.details.air_temperature,s:(x.data.next_1_hours||x.data.next_6_hours)?.summary.symbol_code||'',r:(x.data.next_1_hours||x.data.next_6_hours)?.details?.precipitation_amount||0})),k=s=>SKY.find(([q])=>q.test(s))?.[1]||'흐림',cur=L.filter(x=>x.t<=now).at(-1)||L[0];
+  const day=d=>{const x=L.filter(h=>ymd(h.t,tz)===d&&h.t>now-36e5);if(!x.length)return'정보 없음';const wet=x.find(h=>h.r>.1),T=x.map(h=>Math.round(h.c));return`${k(wet?wet.s:x[Math.floor(x.length/2)].s)}, 최저 ${Math.min(...T)}도, 최고 ${Math.max(...T)}도, ${wet?'비나 눈 소식 있음':'비나 눈 소식 없음'}`};
+  return{t:now,now:`${k(cur.s)} ${Math.round(cur.c)}°`,text:`${name} 지금 ${k(cur.s)} ${Math.round(cur.c)}도. 오늘 ${day(ymd(now,tz))}. 내일 ${day(ymd(now+864e5,tz))}.`}}
+async function skyNow(p,tz){try{return await weather(p)}catch(e){console.log('날씨 1차 실패',e.status||e.name)}
+  const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${+p.lat}&lon=${+p.lon}`,{headers:{'User-Agent':'mongle/1 github.com/'+E.REPO}});if(!r.ok)throw Object.assign(new Error('met'),{status:r.status});return met(await r.json(),p.name,tz)}
 export function mailDue(st,mail,now=Date.now()){const c=st.cfg;if(quiet(c,hourOf(now,st.tz)))return null;
   const l=(st.let||[]).findLast(x=>x.w==='me');if(l&&!mail.some(m=>m.re===l.id))return now-l.t>36e5?l:null;
   if(!c.mail||!st.msgs.length)return null;const t=Math.max(0,...mail.map(m=>m.t));return now-t>7*864e5&&hourOf(now,st.tz)>=20?'first':null}
@@ -26,7 +33,7 @@ async function main(){
   const send=async d=>{if(!a.st.sub)return console.log('알림이 아직 켜져 있지 않아요.');console.log('push',await push(a.st.sub,B.v,site,d))};
   if(MODE==='test')return send({title:a.st.cfg.name,body:'알림이 잘 와요!',id:'test'});
   const now=Date.now(),{cfg,tz}=a.st,today=ymd(now,tz),h=hourOf(now,tz),srv=await db.get('srv.enc')||{},mail=(await db.get('mail.enc')||[]),dia=(await db.get('dia.enc')||[]);
-  a.st.wx=null;if(cfg.city)try{a.st.wx=await weather(cfg.city)}catch{console.log('날씨를 불러오지 못했어요.')}
+  a.st.wx=null;if(cfg.city)try{a.st.wx=await skyNow(cfg.city,tz)}catch(e){console.log('날씨를 불러오지 못했어요.',e.status||e.name)}
   a.st.mail=mail;a.st.dy=dia;const ask=p=>gemini(B.g,cfg.model,p);let err=null;
   // 1) 채팅: 답장, 날씨 알림, 선톡 중 하나
   const last=a.msgs.at(-1),reply=last?.w==='me'&&(MODE==='reply'||now-last.t>12e4);
