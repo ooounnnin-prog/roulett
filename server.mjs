@@ -1,32 +1,46 @@
 // GitHub Actions에서 실행: 앱이 꺼져 있을 때 답장과 선톡을 만들고 알림을 보냄
 // 로그가 공개되므로 대화 내용은 절대 출력하지 않음
-import{store,prompt,bubbles,gemini}from'./core.mjs';
+import{store,prompt,mailPrompt,bubbles,gemini,weather,ymd,hourOf,qDue}from'./core.mjs';
 import{push}from'./push.mjs';
 const E=process.env,MODE=E.MODE||'cron';
-const day=(t,tz)=>new Date(t).toLocaleDateString('en-CA',{timeZone:tz}),hour=tz=>+new Date().toLocaleString('en-US',{hour:'numeric',hourCycle:'h23',timeZone:tz});
-const merge=(a,b)=>[...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.t-y.t);
+const day=ymd,merge=(a,b)=>[...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.t-y.t);
+export const quiet=(c,h)=>{const a=+c.q1,b=+c.q2;return a===b?false:a<b?h>=a&&h<b:h>=a||h<b};
 export function wants(st,msgs,now=Date.now(),rnd=Math.random()){
-  const c=st.cfg,last=msgs.at(-1);if(c.first===false||!last)return false;
-  const h=hour(st.tz),q1=+c.q1,q2=+c.q2,quiet=q1===q2?false:q1<q2?h>=q1&&h<q2:h>=q1||h<q2;if(quiet)return false;
+  const c=st.cfg,last=msgs.at(-1);if(c.first===false||!last||quiet(c,hourOf(now,st.tz)))return false;
   if(now-last.t<c.gap*36e5)return false;
-  const p=msgs.filter(m=>m.p&&m.g),today=new Set(p.filter(m=>day(m.t,st.tz)===day(now,st.tz)).map(m=>m.g));if(today.size>=c.max)return false;
+  const p=msgs.filter(m=>m.p&&m.g&&m.k!=='wx'),today=new Set(p.filter(m=>day(m.t,st.tz)===day(now,st.tz)).map(m=>m.g));if(today.size>=c.max)return false;
   const mine=msgs.findLast(m=>m.w==='me')?.t||0;if(new Set(p.filter(m=>m.t>mine).map(m=>m.g)).size>=2)return false; // 답이 없으면 두 번까지만
   return rnd<.35}
+// 답장할 편지, 또는 먼저 쓸 차례('first')
+export function mailDue(st,mail,now=Date.now()){const c=st.cfg;if(quiet(c,hourOf(now,st.tz)))return null;
+  const l=(st.let||[]).findLast(x=>x.w==='me');if(l&&!mail.some(m=>m.re===l.id))return now-l.t>36e5?l:null;
+  if(!c.mail||!st.msgs.length)return null;const t=Math.max(0,...mail.map(m=>m.t));return now-t>7*864e5&&hourOf(now,st.tz)>=20?'first':null}
 async function main(){
   if(!E.MONGLE)return console.log('MONGLE secret이 아직 없어요. 앱의 연결 설정 3단계를 해 주세요.');
   let B;try{B=JSON.parse(Buffer.from(E.MONGLE.trim(),'base64').toString())}catch{return console.log('MONGLE secret 값이 잘못됐어요. 앱에서 다시 복사해 주세요.')}
   const db=store(E.REPO,E.GH_TOKEN,B.k),site='https://github.com/'+E.REPO;
-  const load=async()=>{const st=await db.get('state.enc');if(!st)return null;const out=await db.get('out.enc')||[];return{st,out,msgs:merge(st.msgs,out.filter(m=>m.t>(st.wiped||0)))}};
+  const load=async()=>{const st=await db.get('state.enc');if(!st)return null;const out=await db.get('out.enc')||[];return{st,out,msgs:merge(out.filter(m=>m.t>(st.wiped||0)&&m.w!=='h'),st.msgs)}};
   const a=await load();if(!a)return console.log('앱에서 저장한 내용이 아직 없어요.');
   const send=async d=>{if(!a.st.sub)return console.log('알림이 아직 켜져 있지 않아요.');console.log('push',await push(a.st.sub,B.v,site,d))};
   if(MODE==='test')return send({title:a.st.cfg.name,body:'알림이 잘 와요!',id:'test'});
-  const last=a.msgs.at(-1),reply=last?.w==='me'&&(MODE==='reply'||Date.now()-last.t>12e4),first=!reply&&MODE==='cron'&&last?.w!=='me'&&wants(a.st,a.msgs);
-  if(!reply&&!first)return console.log('지금은 보낼 것이 없어요.');
-  const o=bubbles(a.st,await gemini(B.g,a.st.cfg.model,prompt({...a.st,msgs:a.msgs},first)));
-  const b=await load(); // 만드는 사이 앱에서 대화가 이어졌으면 보내지 않음
-  if(b.msgs.at(-1)?.id!==last?.id)return console.log('그 사이 대화가 이어져서 멈췄어요.');
-  const t=Date.now(),g='g'+t,add=o.map((m,i)=>({...m,w:'you',t:t+i,id:`${g}-${i}`,g,p:first?1:0}));
-  await db.put('out.enc',[...b.out,...add].slice(-60));
-  for(const m of add)await send({title:a.st.cfg.name,body:m.x||`(${a.st.stk.find(s=>s.id===m.s)?.name||m.s} 스티커)`,id:m.id});
-  console.log('sent',add.length)}
+  const now=Date.now(),{cfg,tz}=a.st,today=ymd(now,tz),h=hourOf(now,tz),srv=await db.get('srv.enc')||{},mail=(await db.get('mail.enc')||[]);
+  a.st.wx=null;if(cfg.city)try{a.st.wx=await weather(cfg.city)}catch{console.log('날씨를 불러오지 못했어요.')}
+  a.st.mail=mail;const ask=p=>gemini(B.g,cfg.model,p);let err=null;
+  // 1) 채팅: 답장, 날씨 알림, 선톡 중 하나
+  const last=a.msgs.at(-1),reply=last?.w==='me'&&(MODE==='reply'||now-last.t>12e4);
+  const wx=!reply&&MODE==='cron'&&last?.w!=='me'&&cfg.wx&&a.st.wx&&h>=cfg.wxh&&h<cfg.wxh+4&&srv.wx!==today,first=!reply&&!wx&&MODE==='cron'&&last?.w!=='me'&&wants(a.st,a.msgs);
+  if(reply||wx||first)try{
+    const o=bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},wx?'wx':first))),b=await load(); // 만드는 사이 앱에서 대화가 이어졌으면 보내지 않음
+    if(b.msgs.at(-1)?.id!==last?.id)console.log('그 사이 대화가 이어져서 멈췄어요.');
+    else{const t=Date.now(),g='g'+t,add=o.map((m,i)=>({...m,w:'you',t:t+i,id:`${g}-${i}`,g,p:reply?0:1,...(wx?{k:'wx'}:{})}));
+      await db.put('out.enc',[...b.out,...(o.heart&&reply?[{id:'h'+t,w:'h',t,to:last.id}]:[]),...add].slice(-60));if(wx){srv.wx=today;await db.put('srv.enc',srv)}
+      for(const m of add)await send({title:cfg.name,body:m.x||(m.ph?'사진을 보냈어요.':'이모티콘을 보냈어요.'),id:m.id});console.log('sent',add.length)}
+  }catch(e){err=e}
+  if(MODE==='cron'){
+    // 2) 편지
+    try{const l=mailDue(a.st,mail,now);if(l){const re=l==='first'?'':l.id,x=(await ask(mailPrompt({...a.st,msgs:a.msgs},re?l:null))).trim(),t=Date.now();
+      await db.put('mail.enc',[...mail,{id:'l'+t,w:'you',t,x,re}]);await send({title:cfg.name,body:'편지가 도착했어요.',id:'l'+t,v:'l'});console.log('letter')}}catch(e){err=e}
+    // 3) 오늘의 질문 알림
+    try{if(cfg.q&&(a.st.qa||[]).length&&!quiet(cfg,h)&&srv.q!==today&&qDue(a.st,now)){await send({title:'오늘의 질문',body:'새 질문이 도착했어요. 먼저 답하면 '+cfg.name+'의 답이 열려요.',id:'q'+today,v:'q'});srv.q=today;await db.put('srv.enc',srv);console.log('question')}}catch(e){err=e}}
+  if(err)throw err;console.log('끝')}
 if(process.argv[1]?.endsWith('server.mjs'))main().catch(e=>{console.log('실패:',e.gem?'Gemini':'GitHub 또는 알림',e.status??e.name);process.exitCode=e.status===429||e.status===0||e.status===503?0:1});
