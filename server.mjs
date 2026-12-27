@@ -5,12 +5,14 @@ import{push}from'./push.mjs';
 const E=process.env,MODE=E.MODE||'cron';
 const day=ymd,merge=(a,b)=>[...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.t-y.t);
 export const quiet=(c,h)=>{const a=+c.q1,b=+c.q2;return a===b?false:a<b?h>=a&&h<b:h>=a||h<b};
-export function wants(st,msgs,now=Date.now(),rnd=Math.random()){
+// 실행 횟수에 기대지 않게, 보낼 시각을 마지막 메시지로 미리 정함: 최소 간격 + 0~90분
+const luck=id=>{let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return h%997/997};
+export function wants(st,msgs,now=Date.now(),rnd){
   const c=st.cfg,last=msgs.at(-1);if(c.first===false||!last||quiet(c,hourOf(now,st.tz)))return false;
-  if(now-last.t<c.gap*36e5)return false;
+  if(now-last.t<c.gap*36e5+(rnd??luck(last.id))*54e5)return false;
   const p=msgs.filter(m=>m.p&&m.g&&m.k!=='wx'),today=new Set(p.filter(m=>day(m.t,st.tz)===day(now,st.tz)).map(m=>m.g));if(today.size>=c.max)return false;
   const mine=msgs.findLast(m=>m.w==='me')?.t||0;if(new Set(p.filter(m=>m.t>mine).map(m=>m.g)).size>=2)return false; // 답이 없으면 두 번까지만
-  return rnd<.35}
+  return true}
 // 답장할 편지, 또는 먼저 쓸 차례('first')
 export function mailDue(st,mail,now=Date.now()){const c=st.cfg;if(quiet(c,hourOf(now,st.tz)))return null;
   const l=(st.let||[]).findLast(x=>x.w==='me');if(l&&!mail.some(m=>m.re===l.id))return now-l.t>36e5?l:null;
@@ -28,7 +30,7 @@ async function main(){
   a.st.mail=mail;a.st.dy=dia;const ask=p=>gemini(B.g,cfg.model,p);let err=null;
   // 1) 채팅: 답장, 날씨 알림, 선톡 중 하나
   const last=a.msgs.at(-1),reply=last?.w==='me'&&(MODE==='reply'||now-last.t>12e4);
-  const wx=!reply&&MODE==='cron'&&last?.w!=='me'&&cfg.wx&&a.st.wx&&h>=cfg.wxh&&h<cfg.wxh+4&&srv.wx!==today,first=!reply&&!wx&&MODE==='cron'&&last?.w!=='me'&&wants(a.st,a.msgs);
+  const wx=!reply&&MODE==='cron'&&last?.w!=='me'&&cfg.wx&&a.st.wx&&h>=cfg.wxh&&h<cfg.wxh+6&&srv.wx!==today,first=!reply&&!wx&&MODE==='cron'&&last?.w!=='me'&&wants(a.st,a.msgs);
   if(reply||wx||first)try{
     // 선톡은 미리 써 둔 것이 있으면 바로 보냄
     const nx=srv.nx,o=first&&nx&&nx.last===last?.id&&now-nx.t<3*36e5?nx.o:bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},wx?'wx':first))),b=await load(); // 만드는 사이 앱에서 대화가 이어졌으면 보내지 않음
@@ -48,5 +50,5 @@ async function main(){
     try{if(!reply&&!wx&&!first&&last&&last.w!=='me'&&cfg.first!==false&&!quiet(cfg,h)&&now-last.t>(cfg.gap-1)*36e5&&wants(a.st,a.msgs,now+36e5,0)&&!(srv.nx?.last===last.id&&now-srv.nx.t<25e5*3.6)){srv.nx={last:last.id,t:now,o:[...bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},true)))]};await db.put('srv.enc',srv);console.log('prepared')}}catch(e){console.log('미리 쓰기 건너뜀')}
     // 3) 오늘의 질문 알림
     try{if(cfg.q&&(a.st.qa||[]).length&&!quiet(cfg,h)&&srv.q!==today&&qDue(a.st,now)){await send({title:'오늘의 질문',body:'새 질문이 도착했어요. 먼저 답하면 '+cfg.name+'의 답이 열려요.',id:'q'+today,v:'q'});srv.q=today;await db.put('srv.enc',srv);console.log('question')}}catch(e){err=e}}
-  if(err)throw err;console.log('끝')}
+  if(err)throw err;if(MODE==='cron'&&!reply&&!wx&&!first)console.log('선톡 확인: 마지막 메시지 뒤',Math.round((now-(last?.t||now))/6e4)+'분, 최소 간격',cfg.gap+'시간, 조용한 시간',quiet(cfg,h));console.log('끝')}
 if(process.argv[1]?.endsWith('server.mjs'))main().catch(e=>{console.log('실패:',e.gem?'Gemini':'GitHub 또는 알림',e.status??e.name);process.exitCode=e.status===429||e.status===0||e.status===503?0:1});

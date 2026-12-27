@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.10"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.11"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -199,7 +199,7 @@ input[type=file]{font-size:calc(12.5px*var(--z));max-width:100%}
   <label>내 배경 이미지<input type="file" id="s-bgfile" accept="image/*"></label>
   <label class="ck"><input type="checkbox" id="s-first">먼저 연락하기</label>
   <label class="ck"><input type="checkbox" id="s-nag">답이 없으면 따지기</label>
-  <p>앱이 꺼져 있어도 30분쯤마다 확인해서 가끔 먼저 연락해요. 답이 없으면 두 번까지만 보내요.</p>
+  <p>앱이 꺼져 있어도 마지막 대화에서 최소 간격이 지나면 먼저 연락해요. 답이 없으면 두 번까지만 보내요.</p>
   <label>하루에 최대 몇 번<input type="number" id="s-max" min="1" max="10" inputmode="numeric"></label>
   <label>마지막 대화 뒤 최소 몇 시간<input type="number" id="s-gap" min="1" max="48" inputmode="numeric"></label>
   <label>조용한 시간 시작 (0~23시)<input type="number" id="s-q1" min="0" max="23" inputmode="numeric"></label>
@@ -332,7 +332,9 @@ async function reply(first){
   busy=false;typing=false;draw();if(ok){handed=0;sync();remember();const i=msgs.findIndex(m=>m.id===seen);if(msgs.slice(i+1).some(m=>m.w==='me'))timer=setTimeout(()=>reply(false),1200)}}
 function send(o){add('me',o);const l=am(o.x);if(l){const m=msgs.at(-1);byLink(l).then(s=>{m.mi=s;if(s.t)m.mt=`${s.a} - ${s.t}`;keep('msgs',msgs);draw(true)})}clearTimeout(timer);sync();timer=setTimeout(()=>reply(false),1800)}
 // 답장 전에 앱을 내리면 GitHub Actions에 맡기고, 돌아오면 이어받음
-async function shown(){sky();quest();diary();await pull();if(msgs.at(-1)?.w!=='me'||busy)return;const ago=Date.now()-handed;
+// 깃허브 예약 실행은 자주 밀리므로, 앱을 열 때도 밀린 일기, 편지, 날씨, 선톡을 확인하게 함
+async function kick(){if(!db||!sub)return;const t=await load('kick').catch(()=>0);if(Date.now()-(t||0)<15*6e4)return;await keep('kick',Date.now());run('cron').catch(()=>{})}
+async function shown(){kick();sky();quest();diary();await pull();if(msgs.at(-1)?.w!=='me'||busy)return;const ago=Date.now()-handed;
   if(handed&&ago>12e3&&ago<12e4){typing=true;draw();while(!document.hidden&&msgs.at(-1)?.w==='me'&&Date.now()-handed<12e4&&!busy){await wait(6e3);await pull()}typing=busy;draw()}
   if(!document.hidden&&!busy&&msgs.at(-1)?.w==='me'){clearTimeout(timer);timer=setTimeout(()=>reply(false),800)}}
 document.addEventListener('visibilitychange',()=>{if(!ready)return;
@@ -511,7 +513,7 @@ $('r-go').onclick=async()=>{try{const b=JSON.parse(atob($('r-code').value.trim()
 const YML=`name: mongle
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
     inputs:
       mode:
