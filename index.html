@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.12"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.13"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -341,7 +341,12 @@ async function shown(){kick();sky();quest();diary();await pull();if(msgs.at(-1)?
 document.addEventListener('visibilitychange',()=>{if(!ready)return;
   if(document.hidden){if(db&&sub&&msgs.at(-1)?.w==='me'){clearTimeout(timer);ctl?.abort();handed=Date.now();run('reply',{keepalive:true}).catch(()=>{handed=0})}}else shown()});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='pull')pull();else if(e.data?.v)go(e.data.v)});
-$('bar').onsubmit=e=>{e.preventDefault();const x=$('msg').value.trim();if(!x||!ready)return;$('msg').value='';$('msg').style.height='';send({x:x.slice(0,3000)});$('msg').focus()};
+// 키보드가 열린 채 누르면 키보드가 닫히며 버튼이 움직여 클릭이 빗나감: 손을 떼는 순간 바로 처리
+let hadKb=false,quick=false;const TAP='#bar button,.wr button,#mf button';let tapped=null;
+document.addEventListener('touchstart',e=>{tapped=e.touches.length===1?e.target.closest?.(TAP):null},{passive:true});
+document.addEventListener('touchend',e=>{const b=tapped,t=e.changedTouches[0],a=document.activeElement;tapped=null;if(!b||!a?.matches('textarea,input')||document.elementFromPoint(t.clientX,t.clientY)?.closest(TAP)!==b)return;
+  e.preventDefault();hadKb=a===$('msg')&&b.type==='submit';a.blur();quick=true;b.click();quick=false;hadKb=false},{passive:false}); // blur로 조합 중인 한글을 먼저 확정
+$('bar').onsubmit=e=>{e.preventDefault();const x=$('msg').value.trim();if(!x||!ready)return;$('msg').value='';$('msg').style.height='';send({x:x.slice(0,3000)});if(hadKb||document.activeElement===$('msg'))$('msg').focus()};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('bar').requestSubmit()}};
 $('msg').oninput=()=>{const m=$('msg');m.style.height='44px';m.style.height=Math.min(120,m.scrollHeight)+'px';if(msgs.at(-1)?.w==='me'&&!busy){clearTimeout(timer);timer=setTimeout(()=>reply(false),4000)}};
 // 이모티콘 서랍: 누르면 보내기, 꾹 누르면 이름 바꾸기와 삭제
@@ -572,7 +577,7 @@ fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden){f
 // 누를 때 소리와 물결
 let ac;const CL='button,summary,.pick,.ck';
 addEventListener('pointerdown',e=>{const b=e.target.closest?.(CL);if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el('i','rp');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';(b.closest('dialog')||document.body).append(r);setTimeout(()=>r.remove(),520)},{passive:true});
-addEventListener('click',e=>{if(!cfg.snd||!e.isTrusted||!e.target.closest?.(CL)||e.target.closest('#ct'))return;try{ac||=new AudioContext();if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch{}},true);
+addEventListener('click',e=>{if(!cfg.snd||!(e.isTrusted||quick)||!e.target.closest?.(CL)||e.target.closest('#ct'))return;try{ac||=new AudioContext();if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch{}},true);
 addEventListener('unhandledrejection',e=>e.preventDefault());
 navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
 try{const[c,m,s,t,g,b,k,u,w,bb]=await Promise.all(['cfg','msgs','stk','theme','bgimg','B','tok','sub','wiped','base'].map(load));cfg={...cfg,...c};if(c&&!c.v&&c.skin==='milk')cfg.skin='simple';msgs=m||[];mine=s||[];theme=t||null;bgimg=g||'';B=b||null;tok=k||'';sub=u||null;wiped=w||0;base=bb||'main';if(B&&tok&&repo)db=store(repo,tok,B.k)}catch{note('이 기기의 저장 공간을 열 수 없어요. 개인정보 보호 모드인지 확인해 주세요.')}
