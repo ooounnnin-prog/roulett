@@ -26,6 +26,8 @@ export const dy=(t,tz)=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',m
 const own=(st,s)=>NAMES.includes(s)?s:st.stk.find(x=>x.id===s)?.name;
 const safety='노골적인 성적 묘사는 하지 않는다. 설정이나 대화에서 캐릭터나 상대가 미성년자로 보이면 연애 감정 없이 대한다. 상대가 진지하게 AI인지 물으면 솔직하게 답한다. 상대가 실제로 위험하거나 자해를 생각하는 것 같으면 연기를 멈추고 진심으로 안부를 묻고 주변 사람이나 전문 상담의 도움을 권한다.';
 const line=(st,m)=>`[${new Date(m.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:st.tz})}] ${m.w==='me'?st.cfg.me:st.cfg.name}: ${m.s?`[스티커:${own(st,m.s)||'직접 올린 이미지'}]`:m.ph?`[사진:${m.ph}]`:m.mu?`[노래:${m.mu}]`:m.mt?`(노래 공유: ${m.mt}) ${m.x}`:m.x}${m.h?' (♥)':''}`;
+// 대화 시작점을 20개 단위로만 옮겨서 앞부분이 자주 바뀌지 않게 함 (n=60이면 41~60개)
+const from=(len,n)=>len<=n?0:Math.floor((len-n+19)/20)*20;
 // 모든 프롬프트가 함께 쓰는 캐릭터 정보와 최근 대화
 const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round((Date.now()-last.t)/6e4):0,qa=(st.qa||[]).filter(q=>q.me&&q.you).slice(-3),L=[...(st.let||[]),...(st.mail||[])].sort((a,b)=>a.t-b.t).slice(-2);
   return `너는 메신저 롤플레이에서 가상의 성인 캐릭터 "${cfg.name}"를 연기한다. 상대는 "${cfg.me}"다.
@@ -36,12 +38,12 @@ const who=(st,n=60)=>{const{cfg,msgs,tz}=st,last=msgs.at(-1),gap=last?Math.round
 <말투>${cfg.tone}</말투>
 <꼭_기억할_것>${cfg.memo}</꼭_기억할_것>
 <지난_일_기억>${st.mem?.text||''}</지난_일_기억>
+<대화>
+${msgs.slice(from(msgs.length,n)).map(m=>line(st,m)).join('\n')||'(아직 없음)'}
+</대화>
 <최근_질문과_답>${qa.map(q=>`Q. ${q.q}\n${cfg.me}: ${q.me}\n${cfg.name}: ${q.you}`).join('\n')}</최근_질문과_답>
 <최근_편지>${L.map(l=>`${l.w==='me'?cfg.me:cfg.name}: ${l.x.slice(0,500)}`).join('\n')}</최근_편지>
 <교환일기>${[...(st.dia||[]),...(st.dy||[])].sort((a,b)=>a.t-b.t).slice(-2).map(l=>`${l.w==='me'?cfg.me:cfg.name}: ${l.x.slice(0,500)}`).join('\n')}</교환일기>
-<대화>
-${msgs.slice(-n).map(m=>line(st,m)).join('\n')||'(아직 없음)'}
-</대화>
 외형과 상대 설정은 어울릴 때만 자연스럽게 쓰고 나열하지 않는다. 적혀 있지 않은 상대의 과거, 외모, 취향은 사실처럼 지어내지 않는다.
 지금은 ${dy(Date.now(),tz)} ${hm(Date.now(),tz)}. 마지막 메시지로부터 ${gap}분 지났다.${st.wx?`\n상대가 있는 곳의 날씨: ${st.wx.text} (어울릴 때만 자연스럽게 언급)`:''}`};
 export function prompt(st,first){
@@ -166,5 +168,8 @@ export function bubbles(st,text){const o=[];
 const G='https://generativelanguage.googleapis.com/v1beta/';
 const ask=async(path,k,o={})=>{const r=await fetch(G+path,{...o,headers:{'x-goog-api-key':k,'Content-Type':'application/json'}});if(!r.ok){const e=new Error('Gemini '+r.status);e.status=r.status;e.gem=true;throw e}return r.json()};
 export async function models(k){const d=await ask('models?pageSize=1000',k);return(d.models||[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/^models\/gemini/.test(m.name)&&!/image|tts|audio|live|embed|robot|computer/i.test(m.name)).map(m=>m.name.slice(7))}
-export async function gemini(k,model,text,signal){const d=await ask(`models/${encodeURIComponent(model)}:generateContent`,k,{method:'POST',signal,body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{temperature:1}})});
+export async function gemini(k,model,text,signal){
+  // 카톡 답장은 오래 고민할 필요가 없어 생각을 짧게 (생각한 양도 요금에 들어감). 지원하지 않는 모델은 설정 없이 다시 부름
+  const go=x=>ask(`models/${encodeURIComponent(model)}:generateContent`,k,{method:'POST',signal,body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{temperature:1,...x}})});
+  let d;try{d=await go({thinkingConfig:{thinkingLevel:'low'}})}catch(e){if(e.status!==400)throw e;d=await go({})}
   const t=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(!t)throw Object.assign(new Error('blocked'),{status:0,gem:true});return t}

@@ -55,7 +55,7 @@ async function main(){
     try{const d=(a.st.dia||[]).at(-1);if(d&&!dia.some(x=>x.re===d.id)&&now-d.t>18e5&&!quiet(cfg,h)){let x=(await ask(diaryPrompt({...a.st,msgs:a.msgs},d))).trim(),cm='';const k=x.match(/^\[댓글\]\s*(.+)\n+/);if(k){cm=k[1].trim();x=x.slice(k[0].length).trim()}const t=Date.now();
       await db.put('dia.enc',[...dia,{id:'d'+t,w:'you',t,x,re:d.id,cm}]);await send({title:cfg.name,body:'교환일기를 썼어요. 이제 내 차례예요.',id:'d'+t,v:'d'});console.log('diary')}}catch(e){err=e}
     // 다음 선톡을 미리 써 두기
-    try{if(!reply&&!wx&&!first&&last&&last.w!=='me'&&cfg.first!==false&&!quiet(cfg,h)&&now-last.t>(cfg.gap-1)*36e5&&wants(a.st,a.msgs,now+36e5,0)&&!(srv.nx?.last===last.id&&now-srv.nx.t<25e5*3.6)){srv.nx={last:last.id,t:now,o:[...bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},true)))]};await db.put('srv.enc',srv);console.log('prepared')}}catch(e){console.log('미리 쓰기 건너뜀')}
+    try{if(!reply&&!wx&&!first&&last&&last.w!=='me'&&cfg.first!==false&&!quiet(cfg,h)&&now-last.t>cfg.gap*36e5-15e5&&wants(a.st,a.msgs,now+15e5,0)&&!(srv.nx?.last===last.id&&now-srv.nx.t<25e5*3.6)){srv.nx={last:last.id,t:now,o:[...bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},true)))]};await db.put('srv.enc',srv);console.log('prepared')}}catch(e){console.log('미리 쓰기 건너뜀')}
     // 3) 오늘의 질문 알림
     try{if(cfg.q&&(a.st.qa||[]).length&&!quiet(cfg,h)&&srv.q!==today&&qDue(a.st,now)){await send({title:'오늘의 질문',body:'새 질문이 도착했어요. 먼저 답하면 '+cfg.name+'의 답이 열려요.',id:'q'+today,v:'q'});srv.q=today;await db.put('srv.enc',srv);console.log('question')}}catch(e){err=e}}
   // 크레딧이 떨어지면 하루에 한 번만 알림

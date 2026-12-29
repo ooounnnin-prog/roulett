@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-29.1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-29.2"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -264,7 +264,7 @@ const S={
 const art=(k,lab=1)=>{const [e,x]=S[k];return `<svg viewBox="0 0 160 ${lab?178:150}" role="img" aria-label="${k} 이모티콘"><path d="M80 44q-3-14 2-24" fill="none" stroke="#4f8f4a" stroke-width="5"/><path d="M82 24q4-20 26-15-3 19-26 15M80 26q-6-16-24-10 5 16 24 10" fill="#7cc06e"/><path d="M80 40c38 0 58 28 58 58 0 32-26 42-58 42s-58-10-58-42c0-30 20-58 58-58" fill="#fffaf5" stroke="#4b2f38" stroke-width="4"/><path d="M130 82c14 44-22 56-62 54 38-4 58-18 62-54" fill="#f3ddd8"/><g fill="#4b2f38">${eyes[e]}</g><ellipse cx="47" cy="96" rx="9" ry="6" fill="#f9b3c2"/><ellipse cx="113" cy="96" rx="9" ry="6" fill="#f9b3c2"/><path d="M74 94q6 7 12 0" fill="none" stroke="#4b2f38" stroke-width="4" stroke-linecap="round"/>${x}${lab?`<text x="80" y="170" text-anchor="middle" font-size="24" font-family="Gowun Dodum,sans-serif" fill="#4b2f38" stroke="#fff" stroke-width="6" paint-order="stroke">${k}</text>`:''}</svg>`};
 
 const SK={simple:['심플','#ececec'],milk:['딸기우유','#fbdfe7'],butter:['버터','#fdeeb9'],soda:['소다','#c6ecec'],night:['밤하늘','#3c3059']};
-let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',look:'',mep:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,always:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:''};
+let cfg={name:'도윤',status:'커피 마시는 중',me:'자기',rel:'사귄 지 1년 된 연인. 둘 다 20대 후반 성인',persona:'작은 카페를 운영한다. 다정하지만 티를 잘 안 내고, 대신 밥은 먹었는지 꼭 챙긴다. 장난기가 있고 요리는 잘하는데 청소를 미룬다.',tone:'편한 반말. 짧게 끊어 보낸다. 이모지는 거의 안 쓴다.\n예) 밥은\n예) 또 커피로 때웠지\n예) 이따 데리러 갈게 거기 있어',memo:'',look:'',mep:'',skin:'simple',v:2,dark:'auto',pho:true,nag:true,always:true,mus:true,snd:true,z:'s',bg:'color',q:true,qh:21,mail:true,wx:true,wxh:8,city:null,first:true,mochi:false,max:3,gap:3,q1:0,q2:8,photo:'',model:'',lite:''};
 let dia=[],dys=[],cms=[],songs=[],rd=0,pics=[],lim=200,hits=[],hi=-1,fq='';
 let qa=[],lets=[],mail=[],mem={text:'',t:0},wxd=null,seen=0,city=null,view='h';
 let msgs=[],mine=[],theme=null,bgimg='',B=null,tok='',sub=null,wiped=0,db=null,ready=false,busy=false,typing=false,timer=0,handed=0,ctl=null,lastFirst=false,skin,photo,newbg,newtheme;
@@ -434,9 +434,9 @@ const tell=e=>e?.status===402?'Gemini 크레딧이 다 떨어졌어요. AI Studi
 async function sky(){if(!cfg.city){wxd=null;$('wx').textContent='';return}if(!wxd||Date.now()-wxd.t>36e5)try{wxd=await Promise.race([weather(cfg.city),wait(4000).then(()=>{throw 0})])}catch{if(wxd&&Date.now()-wxd.t>3*36e5)wxd=null}$('wx').textContent=wxd?.now||''}
 $('s-city').oninput=()=>{city=null};
 $('city-go').onclick=async()=>{const q=$('s-city').value.trim(),C=$('cities');if(!q)return;C.textContent='찾는 중…';try{const l=await places(q);C.replaceChildren(...(l.length?l.map(p=>{const b=el('button','soft',`${p.name} (${p.area})`);b.type='button';b.onclick=()=>{city={name:p.name,lat:p.lat,lon:p.lon};$('s-city').value=p.name;C.textContent='골랐어요. 저장을 누르면 바뀌어요.'};return b}):[el('p','','찾지 못했어요. 시 이름이나 영어 이름으로 해 보세요.')]))}catch{C.textContent='지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.'}};
-// 자동 기억: 정리 안 된 메시지가 60개를 넘으면 최근 30개만 남기고 정리
+// 자동 기억: 정리 안 된 메시지가 40개를 넘으면 최근 20개만 남기고 정리
 let memo=false;
-async function remember(){if(memo)return;const n=msgs.filter(m=>m.t>mem.t);if(n.length<60)return;memo=true;const c=n.slice(0,-30).slice(0,200),w=wiped,before=mem.text;try{const x=(await gemini(B.g,cfg.model,memPrompt(state(),c))).trim().slice(0,6000);if(w===wiped&&before===mem.text&&!$('dlg').open){mem={text:x,t:c.at(-1).t};keep('mem',mem);sync()}}catch{}memo=false}
+async function remember(){if(memo)return;const n=msgs.filter(m=>m.t>mem.t);if(n.length<40)return;memo=true;const c=n.slice(0,-20).slice(0,200),w=wiped,before=mem.text;try{const x=(await gemini(B.g,cfg.lite||cfg.model,memPrompt(state(),c))).trim().slice(0,6000);if(w===wiped&&before===mem.text&&!$('dlg').open){mem={text:x,t:c.at(-1).t};keep('mem',mem);sync()}}catch{}memo=false}
 // 오늘의 질문
 let qbusy=false,qerr='';
 async function quest(){if(B?.g&&ready&&qDue({qa,cfg,tz})&&!qbusy){qbusy=true;const n=qa.length+1;let q=QS[n-1];if(!q)try{q=(await gemini(B.g,cfg.model,newQPrompt(state()))).trim().split('\n')[0].slice(0,120)}catch{q=QS[(n-1)%QS.length]}qa.push({n,q,d:ymd(Date.now(),tz)});qbusy=false;keep('qa',qa);sync()}
@@ -512,7 +512,7 @@ const alone=navigator.standalone||matchMedia('(display-mode: standalone)').match
 function openSetup(){$('home').hidden=!!alone;$('repo').textContent=repo||'(github.io 주소에서 열면 자동으로 나와요)';$('sec').href=repo?`https://github.com/${repo}/settings/secrets/actions/new`:'https://github.com';
   st(1,B?.g?'연결됨':'',B?.g);st(2,db?'연결됨':'',db);st(4,sub?'켜짐':'',sub);$('setup').showModal();if(B?.g)fillModels().catch(()=>{})}
 $('setx').onclick=()=>$('setup').close();
-async function fillModels(){const l=await models(B.g);if(!l.length)throw 0;if(!l.includes(cfg.model))cfg.model=l.includes('gemini-flash-latest')?'gemini-flash-latest':l.filter(x=>/flash/.test(x)&&!/lite|preview|exp/.test(x)).sort().at(-1)||l[0];$('model').replaceChildren(...l.map(x=>new Option(x,x,false,x===cfg.model)));$('mw').hidden=false;keep('cfg',cfg)}
+async function fillModels(){const l=await models(B.g);if(!l.length)throw 0;if(!l.includes(cfg.model))cfg.model=l.includes('gemini-flash-latest')?'gemini-flash-latest':l.filter(x=>/flash/.test(x)&&!/lite|preview|exp/.test(x)).sort().at(-1)||l[0];cfg.lite=l.includes('gemini-3.1-flash-lite')?'gemini-3.1-flash-lite':l.filter(x=>/flash-lite/.test(x)&&!/preview|exp/.test(x)).sort().at(-1)||'';$('model').replaceChildren(...l.map(x=>new Option(x,x,false,x===cfg.model)));$('mw').hidden=false;keep('cfg',cfg)}
 $('model').onchange=()=>{cfg.model=$('model').value;keep('cfg',cfg);sync()};
 $('g-go').onclick=async()=>{const g=$('g-key').value.trim();if(!g)return;st(1,'확인하는 중…');const old=B;try{B=B?{...B,g}:await newB(g);await fillModels();await keep('B',B);$('g-key').value='';quest();st(1,old&&old.g!==g?'바꿨어요. 3단계 코드도 다시 복사해 붙여 넣어 주세요.':'연결됨',1);draw()}catch(e){B=old;st(1,e?.status===400||e?.status===403?'키가 맞지 않아요.':'연결하지 못했어요. 잠시 뒤 다시 해 주세요.')}};
 $('r-go').onclick=async()=>{try{const b=JSON.parse(atob($('r-code').value.trim()));if(!b.g||un64(b.k).length!==32||!b.v?.d)throw 0;B=b;await keep('B',B);$('r-code').value='';st(1,'설정 코드를 불러왔어요. 2단계를 하면 대화도 돌아와요.',1);await fillModels()}catch{st(1,'설정 코드가 맞지 않아요.')}};
@@ -582,7 +582,7 @@ addEventListener('unhandledrejection',e=>e.preventDefault());
 navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
 try{const[c,m,s,t,g,b,k,u,w,bb]=await Promise.all(['cfg','msgs','stk','theme','bgimg','B','tok','sub','wiped','base'].map(load));cfg={...cfg,...c};if(c&&!c.v&&c.skin==='milk')cfg.skin='simple';msgs=m||[];mine=s||[];theme=t||null;bgimg=g||'';B=b||null;tok=k||'';sub=u||null;wiped=w||0;base=bb||'main';if(B&&tok&&repo)db=store(repo,tok,B.k)}catch{note('이 기기의 저장 공간을 열 수 없어요. 개인정보 보호 모드인지 확인해 주세요.')}
 try{const[a,l,m,e,s,pp,rr]=await Promise.all(['qa','lets','mail','mem','seen','pics','rd'].map(load));[dia,dys,cms,songs]=(await Promise.all(['dia','dys','cms','songs'].map(load))).map(x=>x||[]);pics=pp||[];rd=rr??Date.now();qa=a||[];lets=l||[];mail=m||[];mem=e||mem;seen=s||0}catch{}
-ready=true;paint();draw();letters();{const v=location.hash.slice(1);history.replaceState(null,'',location.pathname);go(v||'h')}if(db)shown();else{quest();sky()}
+ready=true;if(B?.g&&!cfg.lite)fillModels().catch(()=>{});paint();draw();letters();{const v=location.hash.slice(1);history.replaceState(null,'',location.pathname);go(v||'h')}if(db)shown();else{quest();sky()}
 </script>
 </body>
 </html>
