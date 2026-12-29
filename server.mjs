@@ -58,5 +58,7 @@ async function main(){
     try{if(!reply&&!wx&&!first&&last&&last.w!=='me'&&cfg.first!==false&&!quiet(cfg,h)&&now-last.t>(cfg.gap-1)*36e5&&wants(a.st,a.msgs,now+36e5,0)&&!(srv.nx?.last===last.id&&now-srv.nx.t<25e5*3.6)){srv.nx={last:last.id,t:now,o:[...bubbles(a.st,await ask(prompt({...a.st,msgs:a.msgs},true)))]};await db.put('srv.enc',srv);console.log('prepared')}}catch(e){console.log('미리 쓰기 건너뜀')}
     // 3) 오늘의 질문 알림
     try{if(cfg.q&&(a.st.qa||[]).length&&!quiet(cfg,h)&&srv.q!==today&&qDue(a.st,now)){await send({title:'오늘의 질문',body:'새 질문이 도착했어요. 먼저 답하면 '+cfg.name+'의 답이 열려요.',id:'q'+today,v:'q'});srv.q=today;await db.put('srv.enc',srv);console.log('question')}}catch(e){err=e}}
+  // 크레딧이 떨어지면 하루에 한 번만 알림
+  if(err?.gem&&err.status===402){console.log('Gemini 크레딧이 떨어졌어요 (402)');if(srv.pay!==today){srv.pay=today;await db.put('srv.enc',srv);await send({title:'몽글톡 안내',body:'Gemini 크레딧이 다 떨어져서 답장이 멈췄어요. AI Studio 결제 화면을 확인해 주세요.',id:'pay'+today})}return}
   if(err)throw err;if(MODE==='cron'&&!reply&&!wx&&!first)console.log('선톡 확인: 마지막 메시지 뒤',Math.round((now-(last?.t||now))/6e4)+'분, 최소 간격',cfg.gap+'시간, 조용한 시간',quiet(cfg,h));console.log('끝')}
 if(process.argv[1]?.endsWith('server.mjs'))main().catch(e=>{console.log('실패:',e.gem?'Gemini':'GitHub 또는 알림',e.status??e.name);process.exitCode=e.status===429||e.status===0||e.status===503?0:1});

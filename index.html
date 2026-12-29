@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>몽글톡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-28.13"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafafa"><meta name="build" content="2026-12-29.1"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽글톡">
 <script>/* 아이폰은 입력칸 글씨가 작으면 누를 때 화면을 확대하므로 막음 */if(/iP(hone|ad|od)/.test(navigator.userAgent)){document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';if(navigator.standalone)document.documentElement.dataset.ios=''}try{const d=localStorage.dark||'auto';if(d==='dark'||d==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.dark=''}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -329,7 +329,7 @@ async function reply(first){
     if(msgs.slice(msgs.findIndex(m=>m.id===seen)+1).some(m=>m.w==='you'))throw{name:'AbortError'};
     if(o.heart&&!first){const m=msgs.findLast(x=>x.w==='me');if(m)m.h=1}
     for(const[i,m]of o.entries()){if(i){typing=true;draw();await wait(Math.min(2200,500+(m.x?.length||8)*55))}typing=false;add('you',{...m})}ok=true;
-  }catch(e){if(e?.name!=='AbortError'&&!document.hidden)note(e?.status===429?'Gemini 무료 사용량에 닿았어요. 조금 뒤에 다시 해 주세요.':e?.status===404?'고른 모델을 쓸 수 없어요. 연결 설정에서 다른 모델을 골라 주세요.':e?.status===400||e?.status===403?'Gemini 키를 확인해 주세요.':e?.status===0?'이번 답장은 Gemini가 만들지 못했어요.':'답장을 받지 못했어요.',true)}
+  }catch(e){if(e?.name!=='AbortError'&&!document.hidden)note(e?.status===402?'Gemini 크레딧이 다 떨어졌어요. AI Studio 결제 화면에서 충전하면 다시 답장이 와요.':e?.status===429?'Gemini 무료 사용량에 닿았어요. 조금 뒤에 다시 해 주세요.':e?.status===404?'고른 모델을 쓸 수 없어요. 연결 설정에서 다른 모델을 골라 주세요.':e?.status===400||e?.status===403?'Gemini 키를 확인해 주세요.':e?.status===0?'이번 답장은 Gemini가 만들지 못했어요.':'답장을 받지 못했어요.',true)}
   busy=false;typing=false;draw();if(ok){handed=0;sync();remember();const i=msgs.findIndex(m=>m.id===seen);if(msgs.slice(i+1).some(m=>m.w==='me'))timer=setTimeout(()=>reply(false),1200)}}
 function send(o){add('me',o);const l=am(o.x);if(l){const m=msgs.at(-1);byLink(l).then(s=>{m.mi=s;if(s.t)m.mt=`${s.a} - ${s.t}`;keep('msgs',msgs);draw(true)})}clearTimeout(timer);sync();timer=setTimeout(()=>reply(false),1800)}
 // 답장 전에 앱을 내리면 GitHub Actions에 맡기고, 돌아오면 이어받음
@@ -429,7 +429,7 @@ function home(){const l=msgs.at(-1);if(view==='c'&&!document.hidden&&l&&l.t>rd){
 for(const b of[...$('nav').children,...$('seg').children])if(b.dataset.v!=='s')b.onclick=()=>go(b.dataset.v);
 let dseen=0;load('dseen').then(v=>{dseen=v||0;dot()}).catch(()=>{});
 const dot=()=>{const f=[!!qa.length&&!qa.at(-1).me,dys.some(m=>m.t>dseen),mail.some(m=>m.t>seen)];f.forEach((x,i)=>$('seg').children[i].classList.toggle('on',x));$('nav').children[1].classList.toggle('on',f.some(Boolean))};
-const tell=e=>e?.status===429?'Gemini 무료 사용량에 닿았어요. 조금 뒤에 다시 해 주세요.':'받지 못했어요. 다시 눌러 주세요.';
+const tell=e=>e?.status===402?'Gemini 크레딧이 다 떨어졌어요. AI Studio에서 충전하면 다시 돼요.':e?.status===429?'Gemini 무료 사용량에 닿았어요. 조금 뒤에 다시 해 주세요.':'받지 못했어요. 다시 눌러 주세요.';
 // 날씨
 async function sky(){if(!cfg.city){wxd=null;$('wx').textContent='';return}if(!wxd||Date.now()-wxd.t>36e5)try{wxd=await Promise.race([weather(cfg.city),wait(4000).then(()=>{throw 0})])}catch{if(wxd&&Date.now()-wxd.t>3*36e5)wxd=null}$('wx').textContent=wxd?.now||''}
 $('s-city').oninput=()=>{city=null};
